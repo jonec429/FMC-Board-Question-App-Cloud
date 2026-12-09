@@ -45,7 +45,7 @@ export default function CustomBuilderScreen({ user, onStart, onCancel }: CustomB
 
   const [mode, setMode] = useState<'random' | 'custom' | 'mock_exam'>('custom');
   const [mockExamPreset, setMockExamPreset] = useState<'abfm' | 'ite'>('abfm');
-  const [iteSourceYear, setIteSourceYear] = useState<string>('2025');
+  const [iteSourceYear, setIteSourceYear] = useState<string>('2026');
   const [pool, setPool] = useState<'all' | 'unused' | 'incorrect' | 'flagged'>('all');
   const [flaggedIds, setFlaggedIds] = useState<Set<string>>(new Set());
   const [selectedYears, setSelectedYears] = useState<string[]>([]);
@@ -416,9 +416,10 @@ export default function CustomBuilderScreen({ user, onStart, onCancel }: CustomB
                   {mockExamPreset === 'ite' && (
                     <div className="bg-white dark:bg-slate-900/60 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800">
                       <label className="block text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-3">3. Question Source</label>
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
                         {[
-                          { id: '2025', label: '2025 ITE (Latest)', desc: '200 Questions' },
+                          { id: '2026', label: '2026 ITE (Latest)', desc: '200 Questions' },
+                          { id: '2025', label: '2025 ITE', desc: '200 Questions' },
                           { id: '2024', label: '2024 ITE', desc: '200 Questions' },
                           { id: '2023', label: '2023 ITE', desc: '200 Questions' },
                           { id: 'unused', label: 'Unused Mix', desc: 'Fresh Questions' },

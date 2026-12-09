@@ -4,7 +4,7 @@ import { supabase } from './supabase';
  * ABFM In-Training Examination (ITE) Score Equating & Board Readiness (Beta) Engine
  *
  * Implements:
- * 1. Official 2023, 2024, and 2025 ABFM Score Results Handbook Table 3 Raw-to-Scaled conversions.
+ * 1. Official 2023, 2024, 2025, and 2026 ABFM Score Results Handbook Table 3 Raw-to-Scaled conversions.
  * 2. Unified Conservative Practice Equating Curve anchored to the 60% minimum passing floor
  *    (60% = 380 Minimum Passing Standard; 65% = 435+ Safe Buffer above +1 SEM).
  * 3. Exact First-Order Linear-Gaussian Markov Chain replicating the official ABFM Bayesian
@@ -110,13 +110,14 @@ export interface SavedResidentExamScores {
 // ---------------------------------------------------------------------------
 
 /**
- * Year-specific logistic/Rasch parameters fitted to official 2023, 2024, and 2025
+ * Year-specific logistic/Rasch parameters fitted to official 2023, 2024, 2025, and 2026
  * ABFM ITE Score Results Handbook Table 3 conversions:
  * - 2023 (198 scored items): 380 = 121/198 (61.1%), 440 = 130.5/198 (65.9%)
  * - 2024 (194 scored items): 380 = 106.5/194 (54.9%), 440 = 116.5/194 (60.1%)
  * - 2025 (191 scored items): 380 = 106/191 (55.5%), 440 = 115/191 (60.2%)
+ * - 2026 (198 scored items): 380 = 117/198 (59.09%), 440 = 127/198 (64.14%)
  */
-export function convertYearSpecificRawToScaled(pctCorrect: number, year: 2023 | 2024 | 2025): number {
+export function convertYearSpecificRawToScaled(pctCorrect: number, year: 2023 | 2024 | 2025 | 2026): number {
   const p = Math.max(0.05, Math.min(0.985, pctCorrect / 100));
   const logit = Math.log(p / (1 - p));
   // Fitted Rasch linear transformation on logit(p) -> Scaled Score (200..800)
@@ -130,8 +131,13 @@ export function convertYearSpecificRawToScaled(pctCorrect: number, year: 2023 | 
     const raw = 380 + ((logit - 0.1966) / (0.4096 - 0.1966)) * 60;
     return Math.round(Math.max(200, Math.min(800, raw)) / 10) * 10;
   }
-  // 2025: At p=0.555 (logit=0.2209) -> 380; at p=0.602 (logit=0.4138) -> 440
-  const raw = 380 + ((logit - 0.2209) / (0.4138 - 0.2209)) * 60;
+  if (year === 2025) {
+    // 2025: At p=0.555 (logit=0.2209) -> 380; at p=0.602 (logit=0.4138) -> 440
+    const raw = 380 + ((logit - 0.2209) / (0.4138 - 0.2209)) * 60;
+    return Math.round(Math.max(200, Math.min(800, raw)) / 10) * 10;
+  }
+  // 2026: At p=0.5909 (logit=0.3677) -> 380; at p=0.6414 (logit=0.5815) -> 440
+  const raw = 380 + ((logit - 0.3677) / (0.5815 - 0.3677)) * 60;
   return Math.round(Math.max(200, Math.min(800, raw)) / 10) * 10;
 }
 

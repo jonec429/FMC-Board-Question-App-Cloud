@@ -60,9 +60,9 @@ export async function getMostRecentITEYear(): Promise<string> {
       .order('year', { ascending: false })
       .limit(1);
 
-    return data?.[0]?.year || '2025';
+    return data?.[0]?.year || '2026';
   } catch {
-    return '2025';
+    return '2026';
   }
 }
 

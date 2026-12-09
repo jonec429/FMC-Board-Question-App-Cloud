@@ -875,14 +875,15 @@ export default function QuizEngine({
     let timingStatus: string | null = null;
 
     const isDemo = currentBlock?.block_type === 'demo' || topicLabel.toLowerCase() === 'demo quiz';
+    const isBonus = topicLabel.toLowerCase().includes('bonus');
     const isCustomOrMixed = topicLabel === 'Mixed Review Block' || !topic || topicLabel.toLowerCase().includes('weakest topics') || topicLabel.toLowerCase().includes('streak saver') || topicLabel.toLowerCase().includes('target');
 
     if (isCustomOrMixed || isQotd || isDemo) {
       points = 0;
       timingStatus = null;
-    } else if (topicLabel.toLowerCase().includes('bonus')) {
-      points = 0;
-      timingStatus = null;
+    } else if (isBonus) {
+      points = 2;
+      timingStatus = 'Bonus';
     } else {
       if (currentBlock && (currentBlock.title === topicLabel || currentBlock.topic === topicLabel)) {
         points = 2;
@@ -970,7 +971,7 @@ export default function QuizEngine({
     try {
       // Check block schedule deadline in Eastern Time (America/New_York)
       // Resolves by quizId or by block title so timing status is always accurate
-      if (!isCustomOrMixed && !isQotd && !isDemo) {
+      if (!isCustomOrMixed && !isQotd && !isDemo && !isBonus) {
         let bSched: { start_date: string; end_date: string } | null = null;
         if (quizId) {
           const { data: sData } = await withTimeout(
@@ -1791,7 +1792,7 @@ export default function QuizEngine({
                   {timing_status && (
                     <div className="flex flex-col items-center">
                       <div className="text-3xl mb-1">
-                        {timing_status === 'Early' ? '🚀' : timing_status === 'On Time' ? '✅' : timing_status === 'Late' ? '⏰' : '—'}
+                        {timing_status === 'Early' ? '🚀' : timing_status === 'On Time' ? '✅' : timing_status === 'Late' ? '⏰' : timing_status === 'Bonus' ? '⚡' : '—'}
                       </div>
                       <div className="text-xs font-black uppercase tracking-widest opacity-70">{timing_status}</div>
                     </div>

@@ -1827,6 +1827,7 @@ export default function AdminPerformance({ user, profile, onNavigateTab }: Admin
                                 const timingLabel = r.timing_status === 'Early' ? '🚀 Early'
                                   : r.timing_status === 'On Time' ? '✅ On Time'
                                   : r.timing_status === 'Late' ? '⏰ Late'
+                                  : r.timing_status === 'Bonus' ? '⚡ Bonus'
                                   : r.timing_status === 'Manual' ? '✨ Manual'
                                   : (pts >= 2 && !r.topic?.toLowerCase().includes('bonus') ? '✅ On Time'
                                   : pts === 1 ? '⏰ Late'
@@ -2353,9 +2354,10 @@ export default function AdminPerformance({ user, profile, onNavigateTab }: Admin
                         
                         const isCompleted = !!result;
                         const pts = result?.academic_points || 0;
-                        const isOnTime = result?.timing_status === 'Early' || result?.timing_status === 'On Time' || (pts >= 2 && !result?.topic?.toLowerCase().includes('bonus'));
-                        const isLate = result?.timing_status === 'Late' || pts === 1;
-                        const status = isCompleted ? (isOnTime ? 'On Time' : isLate ? 'Late' : 'Completed') : 'Not Completed';
+                        const isBonus = result?.timing_status === 'Bonus' || result?.topic?.toLowerCase().includes('bonus');
+                        const isOnTime = !isBonus && (result?.timing_status === 'Early' || result?.timing_status === 'On Time' || (pts >= 2 && !result?.topic?.toLowerCase().includes('bonus')));
+                        const isLate = !isBonus && (result?.timing_status === 'Late' || pts === 1);
+                        const status = isCompleted ? (isBonus ? 'Bonus' : isOnTime ? 'On Time' : isLate ? 'Late' : 'Completed') : 'Not Completed';
                         const dateStr = result?.created_at ? getEasternDateString(result.created_at) : '';
                         const scorePct = isCompleted ? (result.percentage || 0).toFixed(1) : '';
                         const scoreRaw = isCompleted ? String(result.score || 0) : '';
@@ -2441,8 +2443,9 @@ export default function AdminPerformance({ user, profile, onNavigateTab }: Admin
                           
                           const isCompleted = !!result;
                           const pts = result?.academic_points || 0;
-                          const isOnTime = result?.timing_status === 'Early' || result?.timing_status === 'On Time' || (pts >= 2 && !result?.topic?.toLowerCase().includes('bonus'));
-                          const isLate = result?.timing_status === 'Late' || pts === 1;
+                          const isBonus = result?.timing_status === 'Bonus' || result?.topic?.toLowerCase().includes('bonus');
+                          const isOnTime = !isBonus && (result?.timing_status === 'Early' || result?.timing_status === 'On Time' || (pts >= 2 && !result?.topic?.toLowerCase().includes('bonus')));
+                          const isLate = !isBonus && (result?.timing_status === 'Late' || pts === 1);
 
                           return (
                             <tr key={resident.email || resident.name} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
@@ -2454,7 +2457,11 @@ export default function AdminPerformance({ user, profile, onNavigateTab }: Admin
                               </td>
                               <td className="px-3 py-3 text-center">
                                 {isCompleted ? (
-                                  isOnTime ? (
+                                  isBonus ? (
+                                    <span className="px-2 py-0.5 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-black rounded-md">
+                                      ⚡ Bonus
+                                    </span>
+                                  ) : isOnTime ? (
                                     <span className="px-2 py-0.5 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-black rounded-md">
                                       🚀 On-Time
                                     </span>

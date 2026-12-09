@@ -43,7 +43,7 @@ export async function GET(request: Request) {
     // Find if there is a block due on this upcoming Sunday
     const { data: scheduleData, error: scheduleError } = await supabase
       .from('block_schedule')
-      .select('block_id, end_date, blocks(title, academic_year)')
+      .select('block_id, end_date, blocks(title, academic_year, block_type)')
       .eq('end_date', sundayDateStr)
       .limit(1)
       .maybeSingle();
@@ -58,10 +58,15 @@ export async function GET(request: Request) {
     }
 
     // Supabase types relation as array or single object depending on constraints
-    const blocksData = scheduleData.blocks as { title?: string; academic_year?: number | null } | { title?: string; academic_year?: number | null }[];
+    const blocksData = scheduleData.blocks as { title?: string; academic_year?: number | null; block_type?: string | null } | { title?: string; academic_year?: number | null; block_type?: string | null }[];
     const blockObj = Array.isArray(blocksData) ? blocksData[0] : blocksData;
     const blockTitle = blockObj?.title || 'the current block';
     const blockAy = blockObj?.academic_year ?? getCurrentAcademicYear();
+
+    if (blockObj?.block_type === 'bonus' || blockTitle.toLowerCase().includes('bonus')) {
+      console.log(`Skipping block-reminders for optional bonus block "${blockTitle}".`);
+      return NextResponse.json({ success: true, message: 'Skipped optional bonus block.' });
+    }
 
     // Get all active residents from authorized_roster (strictly excluding faculty and graduated/on-leave)
     const { data: roster, error: rosterError } = await supabase

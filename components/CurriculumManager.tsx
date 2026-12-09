@@ -46,10 +46,10 @@ export default function CurriculumManager() {
   const blockSortKey = (b: import('@/lib/types').Block): number => {
     if (b.sort_order) return b.sort_order; // 0 or null = unset → fall through to title-based order
     const t = b.title || '';
-    if (/^demo/i.test(t)) return 9999;
+    if (b.block_type === 'demo' || /^demo/i.test(t)) return 9999;
+    if (b.block_type === 'bonus' || /bonus/i.test(t)) return 500;
     const m = t.match(/Block\s+(\d+)/i);
     if (m) return parseInt(m[1], 10);
-    if (/bonus/i.test(t)) return 500;
     return 1000;
   };
 
@@ -480,6 +480,8 @@ export default function CurriculumManager() {
                             {new Date(schedule.start_date + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric'})} - {new Date(schedule.end_date + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric'})}
                           </p>
                         </div>
+                      ) : (block.block_type === 'bonus' || /bonus/i.test(block.title)) ? (
+                        <span className="text-indigo-600 dark:text-indigo-300 font-bold text-sm bg-indigo-50 dark:bg-indigo-950/60 px-3 py-1 rounded-full">⚡ Bonus (Optional)</span>
                       ) : (
                         <span className="text-amber-500 font-bold text-sm bg-amber-50 dark:bg-amber-950/60 px-3 py-1 rounded-full">Set Dates</span>
                       )}

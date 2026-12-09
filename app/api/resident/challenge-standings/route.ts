@@ -51,7 +51,12 @@ export async function GET(request: Request) {
 
     const todayStr = getTodayDateString();
     const requiredBlocks = (blocksData || []).filter((b) => {
-      if (b.block_type === 'demo' || b.title?.toLowerCase().includes('demo')) return false;
+      if (
+        b.block_type === 'demo' ||
+        b.title?.toLowerCase().includes('demo') ||
+        b.block_type === 'bonus' ||
+        b.title?.toLowerCase().includes('bonus')
+      ) return false;
       const sched = schedMap.get(b.id);
       if (sched && sched.start_date && sched.start_date > todayStr) return false;
       return true;

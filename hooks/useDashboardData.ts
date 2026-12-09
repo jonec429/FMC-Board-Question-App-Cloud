@@ -28,10 +28,10 @@ interface DashboardData {
 function getBlockSortKey(block: any): number {
   if (block.sort_order) return block.sort_order; // 0 or null = unset → fall through to title-based order
   const t = block.title || '';
-  if (/^demo/i.test(t)) return 9999;
+  if (block.block_type === 'demo' || /^demo/i.test(t)) return 9999;
+  if (block.block_type === 'bonus' || /bonus/i.test(t)) return 500;
   const m = t.match(/Block\s+(\d+)/i);
   if (m) return parseInt(m[1], 10);
-  if (/bonus/i.test(t)) return 500;
   return 1000;
 }
 

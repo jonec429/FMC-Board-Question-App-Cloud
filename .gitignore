@@ -39,3 +39,7 @@ next-env.d.ts
 
 # exported data / resident CSVs
 *.csv
+
+# standalone program ITE analytics (local only, never bundled or committed)
+/ite-analytics/
+

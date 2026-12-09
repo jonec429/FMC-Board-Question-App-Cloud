@@ -61,7 +61,7 @@ export function getDueBlocks(
     if (!b || b.is_archived) return;
     if (String(b.academic_year ?? '') !== String(academicYear)) return;
     const t = (b.title || '').toLowerCase();
-    if (t.includes('demo') || t.includes('bonus')) return;
+    if (b.block_type === 'demo' || b.block_type === 'bonus' || t.includes('demo') || t.includes('bonus')) return;
     const end = schedByBlock.get(b.id)?.end_date;
     if (!end) return;
     // end_date is 'YYYY-MM-DD' (or a longer ISO string) — compare the date prefix.

@@ -397,7 +397,12 @@ export default function Dashboard({ user, profile, isActive = true, currentBlock
   });
 
   const curriculumBlocks = blocks.filter(b => {
-    if (b.block_type === 'demo' || b.title?.toLowerCase().includes('demo')) return false;
+    if (
+      b.block_type === 'demo' ||
+      b.title?.toLowerCase().includes('demo') ||
+      b.block_type === 'bonus' ||
+      b.title?.toLowerCase().includes('bonus')
+    ) return false;
     const sched = schedByBlockId.get(b.id);
     if (sched && sched.start_date && sched.start_date > todayDateStr) return false;
     return true;
@@ -1174,7 +1179,7 @@ export default function Dashboard({ user, profile, isActive = true, currentBlock
 
                 // Themed block icon: green check when done, otherwise by type —
                 // play = demo, gem = bonus, open book = standard board-review block.
-                const isBonusBlock = titleLc.includes('bonus');
+                const isBonusBlock = block.block_type === 'bonus' || titleLc.includes('bonus');
                 const BlockIcon = isCompleted ? CheckCircle : isDemoBlock ? PlayCircle : isBonusBlock ? Gem : BookOpen;
                 
                 const blockIconBadge = isCompleted 
@@ -1183,14 +1188,17 @@ export default function Dashboard({ user, profile, isActive = true, currentBlock
                     ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400'
                     : isDemoBlock
                     ? 'bg-violet-50 dark:bg-violet-950/50 text-violet-600 dark:text-violet-400'
+                    : isBonusBlock
+                    ? 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400'
                     : 'bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400';
                 const sched = (data?.blockSchedule || []).find((s: any) => s.block_id === block.id);
                 const endDate = sched?.end_date ? String(sched.end_date).slice(0, 10) : '';
                 const todayStr = getTodayDateString();
                 const isOverdue = !isCompleted && !isDemoBlock && !isBonusBlock && endDate !== '' && endDate < todayStr;
-                const isLateCompleted = isCompleted && (result?.timing_status === 'Late' || (result?.academic_points === 1 && result?.timing_status !== 'Manual'));
-                const isEarlyCompleted = isCompleted && result?.timing_status === 'Early';
-                const isOnTimeCompleted = isCompleted && (result?.timing_status === 'On Time' || (isDemoBlock && hasTakenDemo) || (!isEarlyCompleted && !isLateCompleted));
+                const isBonusCompleted = isCompleted && (isBonusBlock || result?.timing_status === 'Bonus');
+                const isLateCompleted = isCompleted && !isBonusCompleted && (result?.timing_status === 'Late' || (result?.academic_points === 1 && result?.timing_status !== 'Manual'));
+                const isEarlyCompleted = isCompleted && !isBonusCompleted && result?.timing_status === 'Early';
+                const isOnTimeCompleted = isCompleted && !isBonusCompleted && (result?.timing_status === 'On Time' || (isDemoBlock && hasTakenDemo) || (!isEarlyCompleted && !isLateCompleted));
 
                 return (
                   <div
@@ -1229,7 +1237,15 @@ export default function Dashboard({ user, profile, isActive = true, currentBlock
                       <div className="min-w-0">
                         <p className="font-bold text-base text-slate-800 dark:text-slate-100 truncate flex items-center gap-2">
                           {block.title}
-                          {isEarlyCompleted ? (
+                          {isBonusCompleted ? (
+                            <span className="text-[10px] bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 px-1.5 py-0.5 rounded-full border border-indigo-200 dark:border-indigo-900/50 uppercase tracking-wider shrink-0 font-bold">
+                              ⚡ Bonus (+2 AP)
+                            </span>
+                          ) : !isCompleted && isBonusBlock ? (
+                            <span className="text-[10px] bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-300 px-1.5 py-0.5 rounded-full border border-indigo-200/80 dark:border-indigo-900/50 uppercase tracking-wider shrink-0 font-bold">
+                              ⚡ Bonus · +2 AP
+                            </span>
+                          ) : isEarlyCompleted ? (
                             <span className="text-[10px] bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded-full border border-blue-200 dark:border-blue-900/50 uppercase tracking-wider shrink-0 font-bold">
                               🚀 Early
                             </span>
@@ -1249,6 +1265,11 @@ export default function Dashboard({ user, profile, isActive = true, currentBlock
                         </p>
                         <p className="text-xs text-slate-400 dark:text-slate-400 font-medium">
                           {result ? `${displayCount} Questions` : `${displayCount} Questions`}
+                          {isBonusBlock && !hasResume && (
+                            <span className="ml-1.5 text-indigo-500 dark:text-indigo-400 font-semibold">
+                              • Optional High-ROI Review
+                            </span>
+                          )}
                           {!isCompleted && hasResume && (
                             <span className="ml-2 text-amber-600 dark:text-amber-400 font-bold">
                               • In Progress (Q{(activeSession.current_index || 0) + 1}/{displayCount})

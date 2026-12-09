@@ -1,7 +1,7 @@
 // Official question deletions from the ABFM In-Training Examination Handbooks (Section IV: Scoring by Hand)
 
 export interface RemovedQuestionInfo {
-  year: '2023' | '2024' | '2025';
+  year: '2023' | '2024' | '2025' | '2026';
   itemNumber: number;
   reason: 'Content Delete' | 'Psychometric Delete';
   description?: string;
@@ -106,6 +106,20 @@ export const REMOVED_BY_ABFM_MAP: Record<string, RemovedQuestionInfo> = {
   'c7d488f5-6be4-4452-9272-68e0177fb6e2': {
     year: '2025',
     itemNumber: 171,
+    reason: 'Content Delete',
+    description: 'Removed by ABFM after post-exam content review'
+  },
+
+  // --- 2026 ITE Deletions (Scored out of 198) ---
+  '8a0a184d-b611-498b-b3e8-57c96bb34529': {
+    year: '2026',
+    itemNumber: 135,
+    reason: 'Content Delete',
+    description: 'Removed by ABFM after post-exam content review'
+  },
+  'c04a1db8-23fe-4ac0-b3f3-f136c65be2ca': {
+    year: '2026',
+    itemNumber: 179,
     reason: 'Content Delete',
     description: 'Removed by ABFM after post-exam content review'
   }

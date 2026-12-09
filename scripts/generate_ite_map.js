@@ -13,6 +13,7 @@ async function generate() {
   const p23 = JSON.parse(fs.readFileSync('data/ITEs/parsed_2023.json', 'utf8'));
   const p24 = JSON.parse(fs.readFileSync('data/ITEs/parsed_2024.json', 'utf8'));
   const p25 = JSON.parse(fs.readFileSync('data/ITEs/parsed_2025.json', 'utf8'));
+  const p26 = JSON.parse(fs.readFileSync('data/ITEs/parsed_2026.json', 'utf8'));
 
   const csvContent = fs.readFileSync('questions.csv', 'utf8');
   const { data: csvRows } = Papa.parse(csvContent, { header: true });
@@ -56,8 +57,8 @@ async function generate() {
     }
 
     // Fallback: match against parsed JSON for that year
-    if (!foundNum && (q.year === '2023' || q.year === '2024' || q.year === '2025')) {
-      const parsedYear = q.year === '2023' ? p23 : q.year === '2024' ? p24 : p25;
+    if (!foundNum && (q.year === '2023' || q.year === '2024' || q.year === '2025' || q.year === '2026')) {
+      const parsedYear = q.year === '2023' ? p23 : q.year === '2024' ? p24 : q.year === '2025' ? p25 : p26;
       const qNorm = norm(q.question_text).slice(0, 50);
       for (const [num, pq] of Object.entries(parsedYear)) {
         if (norm(pq.question).slice(0, 50) === qNorm) {

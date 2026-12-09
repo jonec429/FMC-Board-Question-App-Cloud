@@ -473,7 +473,7 @@ export default function BoardReadinessTool({
 
           <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
             <span>Cutoffs: &lt;60% At Risk • 60–65% Borderline • &gt;65% On Track</span>
-            <span className="font-semibold">Unified 2023–2025 Curve</span>
+            <span className="font-semibold">Unified 2023–2026 Curve</span>
           </div>
         </div>
 

@@ -1688,6 +1688,7 @@ export default function MyStatsModal({
                           const timingEmoji = r.timing_status === 'Early' ? '🚀'
                             : r.timing_status === 'On Time' ? '✅'
                             : r.timing_status === 'Late' ? '⏰'
+                            : r.timing_status === 'Bonus' ? '⚡'
                             : r.timing_status === 'Manual' ? '✨'
                             : (pts >= 2 && !r.topic?.toLowerCase().includes('bonus') ? '✅'
                             : pts === 1 ? '⏰'
