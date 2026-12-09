@@ -515,7 +515,7 @@ export default function AdminBoardReadiness({
         {showMethodology && (
           <div className="mt-3 pt-3 border-t border-amber-200/60 dark:border-amber-800/60 text-xs text-amber-900 dark:text-amber-200/90 space-y-1.5 leading-relaxed">
             <p>
-              <strong>1. Practice vs. Proctored Conditions:</strong> Curriculum blocks are untimed learning exercises; the unified 2023–2025 conservative curve anchors 60.0% practice accuracy to the 380 ABFM minimum passing score and 65.5% to ~438 (+1 SEM buffer).
+              <strong>1. Practice vs. Proctored Conditions:</strong> Curriculum blocks are untimed learning exercises; the unified 2023–2026 conservative curve anchors 60.0% practice accuracy to the 380 ABFM minimum passing score and 65.5% to ~438 (+1 SEM buffer).
             </p>
             <p>
               <strong>2. Why 60%–65% Is Borderline (±38 SEM):</strong> With an official ITE Standard Error of Measurement of ±38 scaled points (~5% raw), residents averaging 60%–65% sit within 1 SEM of falling below 380 on exam day.

@@ -19,11 +19,21 @@ interface AchievementsModalProps {
   onClose: () => void;
 }
 
-export type AchievementCategoryKey = 'qotd' | 'blueprint' | 'practice' | 'milestones';
+export type AchievementCategoryKey = 'qotd' | 'ite' | 'blueprint' | 'practice' | 'milestones';
 
 export function categorizeBadge(badge: { name: string; type?: string | null }): AchievementCategoryKey {
   const n = (badge.name || '').toLowerCase();
   if (badge.type === 'qotd') return 'qotd';
+  if (
+    badge.type === 'mock_exam' ||
+    n.includes('bonus hunter') ||
+    n.includes('gap closer') ||
+    n.includes('extra credit') ||
+    n.includes('ite sprint') ||
+    /^20\d{2}\s+ite\s+/i.test(badge.name || '')
+  ) {
+    return 'ite';
+  }
   if (
     badge.type === 'general' ||
     n.includes('leaderboard') ||
@@ -48,8 +58,7 @@ export function categorizeBadge(badge: { name: string; type?: string | null }): 
     n.includes('systems explorer') ||
     n.includes('topic master') ||
     n.includes('pearl diver') ||
-    n.includes('repeat master') ||
-    n.includes('ite sprint')
+    n.includes('repeat master')
   ) {
     return 'blueprint';
   }
@@ -58,6 +67,7 @@ export function categorizeBadge(badge: { name: string; type?: string | null }): 
 
 export const ACHIEVEMENT_GROUPS: { key: AchievementCategoryKey; label: string }[] = [
   { key: 'qotd', label: 'Daily Question (QOTD)' },
+  { key: 'ite', label: 'ABFM ITE Banks & Bonus Blocks' },
   { key: 'blueprint', label: 'ABFM Care Dimensions & Systems' },
   { key: 'practice', label: 'Practice, Flashcards & Growth' },
   { key: 'milestones', label: 'Residency & AP Milestones' },

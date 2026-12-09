@@ -5,8 +5,9 @@ import { Question } from '@/lib/types';
 import { formatIteId, getQuestionExamNumber } from '@/lib/iteQuestionMap';
 import { KNOWN_REPEAT_IDS } from './QuestionCard';
 import { getFlaggedQuestionIds, toggleFlaggedQuestion } from '@/lib/flaggedQuestions';
-import { Search, X, Flag, CheckCircle, ExternalLink, Loader2, Copy, Check } from './AppIcons';
+import { Search, X, Flag, CheckCircle, ExternalLink, Loader2, Copy, Check, AlertTriangle } from './AppIcons';
 import { getCareDimensionMeta } from '@/lib/careDimensions';
+import { partitionYears, RECENT_ITE_YEAR_WINDOW, LEGACY_WARNING_BODY } from '@/lib/questionFilters';
 import QuestionStemDisplay from './QuestionStemDisplay';
 
 interface QuestionSearchModalProps {
@@ -129,6 +130,11 @@ export default function QuestionSearchModal({
     });
     return Array.from(set).sort().reverse();
   }, [questions]);
+
+  const legacyYearSet = useMemo(
+    () => new Set(partitionYears(availableYears, RECENT_ITE_YEAR_WINDOW).legacy),
+    [availableYears]
+  );
 
   // Parse query for explicit ID patterns (App ID UUID, partial UUID, canonical ITE ID, year+exam#)
   const parsedIdPatterns = useMemo(() => {
@@ -438,7 +444,9 @@ export default function QuestionSearchModal({
               >
                 <option value="all">All Exam Years</option>
                 {availableYears.map(yr => (
-                  <option key={yr} value={yr}>ITE {yr}</option>
+                  <option key={yr} value={yr}>
+                    {legacyYearSet.has(yr) ? `ITE ${yr} (Legacy)` : `ITE ${yr}`}
+                  </option>
                 ))}
               </select>
 
@@ -482,6 +490,15 @@ export default function QuestionSearchModal({
               </button>
             </div>
           </div>
+
+          {selectedYear !== 'all' && legacyYearSet.has(selectedYear) && (
+            <div className="px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 flex items-start gap-2 text-xs text-amber-900 dark:text-amber-200">
+              <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+              <p className="leading-snug">
+                <span className="font-bold">Legacy ITE ({selectedYear}):</span> {LEGACY_WARNING_BODY.replace(' Are you sure?', '')}
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Results Area */}
@@ -580,6 +597,14 @@ export default function QuestionSearchModal({
                         {q.year && (
                           <span className="text-[10px] font-bold text-slate-400">
                             ITE {q.year}
+                          </span>
+                        )}
+                        {q.year && legacyYearSet.has(q.year) && (
+                          <span
+                            className="px-2 py-0.5 bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-black rounded-full uppercase tracking-wider"
+                            title="Older than 3 years — answer keys may reflect superseded clinical guidelines"
+                          >
+                            Legacy (&gt;3 yrs)
                           </span>
                         )}
                         {(Boolean(q.is_repeat) || (q.id && KNOWN_REPEAT_IDS.has(q.id))) && (

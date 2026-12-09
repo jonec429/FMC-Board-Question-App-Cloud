@@ -240,7 +240,7 @@ export default function BoardReadinessTool({
               mean app percentages can overestimate proctored ITE and ABFM Certification Exam scores.
             </p>
             <p>
-              <strong>2. Why 60%–65% Is Borderline (±38 Point SEM):</strong> On the 2023–2025 ABFM Score Results
+              <strong>2. Why 60%–65% Is Borderline (±38 Point SEM):</strong> On the 2023–2026 ABFM Score Results
               Handbooks, the 380 minimum passing standard corresponded to 54.9%–61.1% raw accuracy, with a Standard
               Error of Measurement (SEM) of <strong>±38 scaled points (~5% raw)</strong>. A resident averaging 60%–65%
               is within 1 SEM of a non-passing score on exam day.

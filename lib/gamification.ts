@@ -9,9 +9,18 @@ import {
   isWeekendEastern
 } from './timezone';
 import { getRecentITEYears } from './questionFilters';
+import { isQuestionRemovedByAbfm } from './iteRemovedQuestions';
 import { fetchAllPages, fetchInBatches } from './supabasePagination';
 import { CANONICAL_CARE_DIMENSIONS } from './careDimensions';
 import type { FlashcardProgressMap } from './flashcards';
+
+export const ITE_BADGE_YEARS = ['2023', '2024', '2025', '2026'] as const;
+export const ITE_SCORED_COUNTS: Record<(typeof ITE_BADGE_YEARS)[number], number> = {
+  '2023': 198,
+  '2024': 194,
+  '2025': 192,
+  '2026': 198,
+};
 
 export async function processGamification(
   userId: string,
@@ -443,6 +452,8 @@ export async function processGamification(
 
     // 3h. ABFM Care Dimensions, Redemption Arc & Flag & Conquer
     // Prefer lightweight Postgres RPC (1 round-trip); gracefully fall back to client scan if RPC is not yet deployed.
+    let cachedUserAttempts: { question_id: string; is_correct: boolean; created_at: string }[] | null = null;
+
     if (!isQotd && totalQuestionsAnsweredInBlock) {
       let redeemedCount = 0;
       let flagAndConquerEarned = false;
@@ -471,6 +482,7 @@ export async function processGamification(
             .order('id', { ascending: true })
             .range(from, to)
         );
+        cachedUserAttempts = userAttempts;
 
         if (userAttempts.length > 0) {
           const seenWrong = new Set<string>();
@@ -582,12 +594,156 @@ export async function processGamification(
           }
         }
       }
+
+      // 3i. Bonus Block Achievements (Bonus Hunter, Gap Closer, Extra Credit)
+      const isBonusCompletion =
+        timingStatus === 'Bonus' ||
+        Boolean(topicCategory && topicCategory.toLowerCase().includes('bonus'));
+
+      if (isBonusCompletion) {
+        await evaluateBadge('Bonus Hunter', true, {
+          description: 'Completed an optional Bonus Block to go above and beyond the core curriculum.',
+          icon: '🌟',
+          type: 'block',
+        });
+
+        if (
+          topicCategory?.toLowerCase().includes('2026 ite most missed') &&
+          (blockScorePercentage ?? 0) >= 75
+        ) {
+          await evaluateBadge('Gap Closer', true, {
+            description: 'Scored 75% or higher on Bonus Block: 2026 ITE Most Missed.',
+            icon: '🧩',
+            type: 'block',
+          });
+        }
+
+        const { data: bonusRows } = await supabase
+          .from('results')
+          .select('topic')
+          .eq('user_id', userId)
+          .ilike('topic', '%bonus%');
+
+        const distinctBonusTopics = new Set<string>();
+        if (topicCategory) {
+          const normCurrent = topicCategory.trim().toLowerCase();
+          if (normCurrent && !normCurrent.includes('demo')) {
+            distinctBonusTopics.add(normCurrent);
+          }
+        }
+        (bonusRows || []).forEach((row: { topic?: string | null }) => {
+          const norm = String(row.topic || '').trim().toLowerCase();
+          if (norm && !norm.includes('demo')) {
+            distinctBonusTopics.add(norm);
+          }
+        });
+
+        if (distinctBonusTopics.size >= 2) {
+          await evaluateBadge('Extra Credit', true, {
+            description: 'Completed 2 or more distinct optional Bonus Blocks during residency.',
+            icon: '✨',
+            type: 'block',
+          });
+        }
+      }
+    }
+
+    // 3j. ITE Year Bank Achievements (2023-2026 Explorer, Honor Roll, Completionist)
+    const pendingIteYears = ITE_BADGE_YEARS.filter((yr) => {
+      const names = [`${yr} ITE Explorer`, `${yr} ITE Honor Roll`, `${yr} ITE Completionist`];
+      return names.some((n) => {
+        const id = badgeMap.get(n);
+        return !id || !existingBadgeIds.has(id);
+      });
+    });
+
+    if (pendingIteYears.length > 0) {
+      const iteQuestions = await fetchAllPages<{ id: string; year: string | null }>((from, to) =>
+        supabase
+          .from('questions')
+          .select('id, year')
+          .in('year', [...pendingIteYears])
+          .order('id', { ascending: true })
+          .range(from, to)
+      );
+
+      const scoredYearByQId = new Map<string, (typeof ITE_BADGE_YEARS)[number]>();
+      const totalScoredByYear = new Map<string, number>();
+      iteQuestions.forEach((q) => {
+        if (!q.id || !q.year || isQuestionRemovedByAbfm(q.id)) return;
+        const yr = q.year as (typeof ITE_BADGE_YEARS)[number];
+        scoredYearByQId.set(q.id, yr);
+        totalScoredByYear.set(yr, (totalScoredByYear.get(yr) || 0) + 1);
+      });
+
+      if (scoredYearByQId.size > 0) {
+        const attempts =
+          cachedUserAttempts ??
+          (await fetchAllPages<{ question_id: string; is_correct: boolean; created_at: string }>((from, to) =>
+            supabase
+              .from('question_attempts')
+              .select('question_id, is_correct, created_at')
+              .eq('user_id', userId)
+              .order('created_at', { ascending: true })
+              .order('id', { ascending: true })
+              .range(from, to)
+          ));
+
+        const latestCorrectByYear = new Map<string, Map<string, boolean>>();
+        for (const att of attempts) {
+          if (!att.question_id) continue;
+          const yr = scoredYearByQId.get(att.question_id);
+          if (!yr) continue;
+          let yrMap = latestCorrectByYear.get(yr);
+          if (!yrMap) {
+            yrMap = new Map<string, boolean>();
+            latestCorrectByYear.set(yr, yrMap);
+          }
+          yrMap.set(att.question_id, Boolean(att.is_correct));
+        }
+
+        for (const yr of pendingIteYears) {
+          const yrMap = latestCorrectByYear.get(yr);
+          if (!yrMap || yrMap.size === 0) continue;
+          const uniqueAttempted = yrMap.size;
+          let latestCorrect = 0;
+          yrMap.forEach((ok) => {
+            if (ok) latestCorrect += 1;
+          });
+          const totalScored = totalScoredByYear.get(yr) || ITE_SCORED_COUNTS[yr];
+
+          if (uniqueAttempted >= 50) {
+            await evaluateBadge(`${yr} ITE Explorer`, true, {
+              description: `Answered 50 or more unique scored questions from the ${yr} ABFM ITE question bank.`,
+              icon: '📘',
+              type: 'block',
+            });
+          }
+          if (uniqueAttempted >= 100 && latestCorrect / uniqueAttempted >= 0.75) {
+            await evaluateBadge(`${yr} ITE Honor Roll`, true, {
+              description: `Achieved 75% or higher accuracy across at least 100 unique scored ${yr} ABFM ITE questions.`,
+              icon: '🦅',
+              type: 'block',
+            });
+          }
+          if (totalScored > 0 && uniqueAttempted >= totalScored) {
+            await evaluateBadge(`${yr} ITE Completionist`, true, {
+              description: `Completed all ${totalScored} scored questions from the ${yr} ABFM ITE bank.`,
+              icon: '🗝️',
+              type: 'block',
+            });
+          }
+        }
+      }
     }
 
     // 3d. Over Achiever
-    // Get all standard badges (excluding Topic Master and Over Achiever itself)
-    const baseBadges = (allBadgesData || []).filter((b: Badge) => 
-      !b.name.startsWith('Topic Master: ') && b.name !== 'Over Achiever' && !b.name.startsWith('Streak Saver')
+    // Get all standard badges (excluding Topic Master, Streak Saver, year-specific ITE banks, and Over Achiever itself)
+    const baseBadges = (allBadgesData || []).filter((b: Badge) =>
+      !b.name.startsWith('Topic Master: ') &&
+      b.name !== 'Over Achiever' &&
+      !b.name.startsWith('Streak Saver') &&
+      !/^20\d{2}\s+ite\s+/i.test(b.name)
     );
     const baseBadgeIds = new Set(baseBadges.map((b: Badge) => b.id));
 

@@ -232,12 +232,13 @@ export default function CustomBuilderScreen({ user, onStart, onCancel }: CustomB
 
   const availableCount = useMemo(() => {
     if (mode === 'mock_exam') {
+      const recentYearSet = new Set(recentYears);
       if (mockExamPreset === 'abfm') {
-        return allQuestions.filter(q => !REMOVED_BY_ABFM_IDS.has(q.id)).length;
+        return allQuestions.filter(q => recentYearSet.has(q.year) && !REMOVED_BY_ABFM_IDS.has(q.id)).length;
       } else {
         if (iteSourceYear === 'unused') {
           const attemptedIds = new Set(userAttempts.map(a => a.question_id));
-          return allQuestions.filter(q => !attemptedIds.has(q.id)).length;
+          return allQuestions.filter(q => recentYearSet.has(q.year) && !attemptedIds.has(q.id) && !REMOVED_BY_ABFM_IDS.has(q.id)).length;
         }
         return allQuestions.filter(q => q.year === iteSourceYear).length;
       }
@@ -423,18 +424,61 @@ export default function CustomBuilderScreen({ user, onStart, onCancel }: CustomB
                           { id: '2024', label: '2024 ITE', desc: '200 Questions' },
                           { id: '2023', label: '2023 ITE', desc: '200 Questions' },
                           { id: 'unused', label: 'Unused Mix', desc: 'Fresh Questions' },
-                        ].map((opt) => (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => setIteSourceYear(opt.id)}
-                            className={`p-3 rounded-xl border-2 text-center font-bold text-xs transition-all ${iteSourceYear === opt.id ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-indigo-300'}`}
-                          >
-                            <span className="block">{opt.label}</span>
-                            <span className={`text-[10px] font-normal ${iteSourceYear === opt.id ? 'text-indigo-100' : 'text-slate-400 dark:text-slate-500'}`}>{opt.desc}</span>
-                          </button>
-                        ))}
+                        ].map((opt) => {
+                          const isLegacyOpt = legacyYears.includes(opt.id);
+                          const isSelected = iteSourceYear === opt.id;
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() => setIteSourceYear(opt.id)}
+                              className={`p-3 rounded-xl border-2 text-center font-bold text-xs transition-all ${
+                                isSelected
+                                  ? isLegacyOpt
+                                    ? 'bg-amber-600 text-white border-amber-600 shadow-sm'
+                                    : 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                                  : isLegacyOpt
+                                  ? 'bg-amber-50/50 dark:bg-amber-950/20 text-slate-600 dark:text-slate-300 border-amber-200 dark:border-amber-800/60 hover:border-amber-400'
+                                  : 'bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-indigo-300'
+                              }`}
+                            >
+                              <span className="block">
+                                {opt.label}
+                                {isLegacyOpt && (
+                                  <span
+                                    className={`ml-1 px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider ${
+                                      isSelected
+                                        ? 'bg-white/20 text-white'
+                                        : 'bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200'
+                                    }`}
+                                  >
+                                    Legacy
+                                  </span>
+                                )}
+                              </span>
+                              <span
+                                className={`text-[10px] font-normal ${
+                                  isSelected
+                                    ? isLegacyOpt
+                                      ? 'text-amber-100'
+                                      : 'text-indigo-100'
+                                    : 'text-slate-400 dark:text-slate-500'
+                                }`}
+                              >
+                                {isLegacyOpt ? `${opt.desc} · >3 yrs` : opt.desc}
+                              </span>
+                            </button>
+                          );
+                        })}
                       </div>
+                      {legacyYears.includes(iteSourceYear) && (
+                        <div className="mt-3 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-200">
+                          <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                          <p className="leading-relaxed">
+                            <span className="font-bold">Legacy ITE ({iteSourceYear}):</span> {LEGACY_WARNING_BODY.replace(' Are you sure?', '')}
+                          </p>
+                        </div>
+                      )}
                     </div>
                   )}
 
