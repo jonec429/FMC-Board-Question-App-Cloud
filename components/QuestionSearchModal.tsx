@@ -5,10 +5,11 @@ import { Question } from '@/lib/types';
 import { formatIteId, getQuestionExamNumber } from '@/lib/iteQuestionMap';
 import { KNOWN_REPEAT_IDS } from './QuestionCard';
 import { getFlaggedQuestionIds, toggleFlaggedQuestion } from '@/lib/flaggedQuestions';
-import { Search, X, Flag, CheckCircle, ExternalLink, Loader2, Copy, Check, AlertTriangle } from './AppIcons';
+import { Search, X, Flag, CheckCircle, ExternalLink, Loader2, Copy, Check, AlertTriangle, Sparkles } from './AppIcons';
 import { getCareDimensionMeta } from '@/lib/careDimensions';
 import { partitionYears, RECENT_ITE_YEAR_WINDOW, LEGACY_WARNING_BODY } from '@/lib/questionFilters';
 import QuestionStemDisplay from './QuestionStemDisplay';
+import AiTutorModal from './AiTutorModal';
 
 interface QuestionSearchModalProps {
   isOpen: boolean;
@@ -43,6 +44,7 @@ export default function QuestionSearchModal({
   const [revealedIds, setRevealedIds] = useState<Set<string>>(new Set());
   const [flaggedIds, setFlaggedIds] = useState<Set<string>>(new Set());
   const [copiedText, setCopiedText] = useState<string | null>(null);
+  const [aiTutorQuestion, setAiTutorQuestion] = useState<Question | null>(null);
 
   const handleCopy = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
@@ -82,7 +84,7 @@ export default function QuestionSearchModal({
 
   // Handle Escape key
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || aiTutorQuestion) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose();
@@ -90,7 +92,7 @@ export default function QuestionSearchModal({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, aiTutorQuestion, onClose]);
 
   // Handle flag toggle
   const handleToggleFlag = async (qId: string) => {
@@ -683,19 +685,29 @@ export default function QuestionSearchModal({
                           Explanation & Evidence
                         </div>
                         <p className="whitespace-pre-wrap">{q.explanation}</p>
-                        {q.resource_link && (
-                          <div className="pt-2 flex items-center gap-3 text-[11px] text-blue-600 dark:text-blue-400 font-bold">
-                            <span className="truncate">Reference: {q.resource_link}</span>
-                            <a
-                              href={`https://www.aafp.org/search.html#q=${encodeURIComponent(q.category || '')}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="shrink-0 hover:underline inline-flex items-center gap-1"
-                            >
-                              Search AAFP <ExternalLink className="w-3 h-3" />
-                            </a>
-                          </div>
-                        )}
+                        <div className="pt-2 flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setAiTutorQuestion(q)}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/40 dark:hover:bg-purple-900/60 text-purple-700 dark:text-purple-300 text-[11px] font-bold border border-purple-200 dark:border-purple-800 transition-colors cursor-pointer"
+                          >
+                            <Sparkles className="w-3.5 h-3.5" />
+                            Ask AI Tutor
+                          </button>
+                          {q.resource_link && (
+                            <div className="flex items-center gap-3 text-[11px] text-blue-600 dark:text-blue-400 font-bold">
+                              <span className="truncate">Reference: {q.resource_link}</span>
+                              <a
+                                href={`https://www.aafp.org/search.html#q=${encodeURIComponent(q.category || '')}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="shrink-0 hover:underline inline-flex items-center gap-1"
+                              >
+                                Search AAFP <ExternalLink className="w-3 h-3" />
+                              </a>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     )}
                   </div>
@@ -724,6 +736,15 @@ export default function QuestionSearchModal({
         )}
 
       </div>
+
+      {aiTutorQuestion && (
+        <AiTutorModal
+          isOpen={Boolean(aiTutorQuestion)}
+          onClose={() => setAiTutorQuestion(null)}
+          question={aiTutorQuestion}
+          userEmail={userEmail}
+        />
+      )}
     </div>
   );
 }

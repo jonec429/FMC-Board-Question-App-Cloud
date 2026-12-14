@@ -11,6 +11,7 @@
     "supabase:types": "supabase gen types typescript --project-id oiwxghurohndfnakxsri --schema public > lib/database.types.ts"
   },
   "dependencies": {
+    "@google/genai": "^3.9.0",
     "@supabase/supabase-js": "^2.43.0",
     "@tanstack/react-query": "^5.100.11",
     "@tanstack/react-table": "^8.21.3",

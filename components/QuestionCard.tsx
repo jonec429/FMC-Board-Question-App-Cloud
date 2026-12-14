@@ -2,8 +2,10 @@
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import DOMPurify from 'dompurify';
-import { Highlighter, Strikethrough, Gem, ExternalLink, CheckCircle, XCircle, MessageSquare, Flag } from './AppIcons';
+import { Highlighter, Strikethrough, Gem, ExternalLink, CheckCircle, XCircle, MessageSquare, Flag, Sparkles } from './AppIcons';
+import AiTutorModal from './AiTutorModal';
 import { formatIteId, getQuestionExamNumber } from '@/lib/iteQuestionMap';
+import { getSharedDriveUrl } from '@/lib/studyResources';
 import { isQuestionRemovedByAbfm } from '@/lib/iteRemovedQuestions';
 import { getCareDimensionMeta } from '@/lib/careDimensions';
 import { AlertTriangle } from './AppIcons';
@@ -205,6 +207,7 @@ function QuestionCard({
   const [strikethroughs, setStrikethroughs] = useState<Set<number>>(new Set(initialStrikethroughs));
   const [selectedOption, setSelectedOption] = useState<number | undefined>(userAnswer);
   const [highlightMode, setHighlightMode] = useState(false);
+  const [showAiTutor, setShowAiTutor] = useState(false);
   const stemRef = useRef<HTMLDivElement>(null);
   const explanationRef = useRef<HTMLDivElement>(null);
   const onToolsChangeRef = useRef(onToolsChange);
@@ -545,25 +548,24 @@ function QuestionCard({
               <ExternalLink className="w-4 h-4" />
               Open Evidence
             </a>
-            <a
-              href={`https://gemini.google.com/gem/1Ep-wVXG0cSLhxna_SIbpMSANVs5xCm7X${userEmail ? `?authuser=${encodeURIComponent(userEmail)}` : ''}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-purple-500/10 hover:bg-purple-500/20 rounded-xl text-purple-300 text-sm font-bold transition-all border border-purple-500/20 group relative"
-              title="Ensure you are logged into your Ascension SSO / work Google account"
+            <button
+              type="button"
+              onClick={() => setShowAiTutor(true)}
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-purple-500/15 hover:bg-purple-500/25 rounded-xl text-purple-200 text-sm font-bold transition-all border border-purple-500/30 cursor-pointer"
+              title="Open controlled AI Board Prep Tutor grounded in this ABFM critique"
             >
-              <Gem className="w-4 h-4" />
-              Board Prep Gem
-            </a>
+              <Sparkles className="w-4 h-4 text-purple-300" />
+              AI Board Prep Tutor
+            </button>
             <a
-              href={`https://drive.google.com/drive/folders/1VSS2ZBtY486BUpZZKxrITrCOimd6b7Dp?usp=drive_link${userEmail ? `&authuser=${encodeURIComponent(userEmail)}` : ''}`}
+              href={getSharedDriveUrl(question.category, userEmail)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-5 py-2.5 bg-white/5 hover:bg-white/10 rounded-xl text-slate-300 text-sm font-bold transition-all border border-white/10 group relative"
               title="Ensure you are logged into your Ascension SSO / work Google account"
             >
               <ExternalLink className="w-4 h-4" />
-              Review Topic Material
+              Board Review Materials (Shared Drive)
             </a>
             <a
               href={`https://mail.google.com/mail/?view=cm&fs=1&to=jonathan.carbungco@ascension.org&su=Question%20Feedback:%20FMC%20Board%20Review%20App%20-%20${encodeURIComponent(formatIteId(question))}%20(App%20Question%20ID:%20${question.id || 'Unknown'})}${userEmail ? `&authuser=${encodeURIComponent(userEmail)}` : ''}`}
@@ -577,6 +579,16 @@ function QuestionCard({
             </a>
           </div>
         </div>
+      )}
+
+      {showExplanation && showAiTutor && (
+        <AiTutorModal
+          isOpen={showAiTutor}
+          onClose={() => setShowAiTutor(false)}
+          question={question}
+          userAnswer={selectedOption}
+          userEmail={userEmail}
+        />
       )}
     </div>
   );

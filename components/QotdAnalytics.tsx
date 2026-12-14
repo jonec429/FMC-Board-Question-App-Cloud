@@ -1124,6 +1124,7 @@ export default function QotdAnalytics({ adminData, user, profile }: QotdAnalytic
                     selected: reviewQuestionItem.selected,
                   },
                 ]}
+                userEmail={user?.email}
               />
             </div>
           </div>

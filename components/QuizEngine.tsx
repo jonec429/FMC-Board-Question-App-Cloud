@@ -1960,7 +1960,7 @@ export default function QuizEngine({
               <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-4 ml-2">
                 Correct Answer &amp; Explanation
               </h3>
-              <QuizReview items={[{ question: questions[0], selected: answers[0] }]} />
+              <QuizReview items={[{ question: questions[0], selected: answers[0] }]} userEmail={user?.email} />
             </div>
           )}
 
@@ -1979,6 +1979,7 @@ export default function QuizEngine({
                 }))}
                 sectionSummaries={isMock && sectionSummaries.length > 0 ? sectionSummaries : undefined}
                 questionsPerSection={isMock ? mockQuestionsPerSection : undefined}
+                userEmail={user?.email}
               />
             </div>
           )}

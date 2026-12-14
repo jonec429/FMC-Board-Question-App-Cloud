@@ -1773,6 +1773,7 @@ export default function AdminPerformance({ user, profile, onNavigateTab }: Admin
                       <QuizReview
                         items={reviewItems || []}
                         questionsPerSection={selectedQuiz?.total === 300 ? 75 : selectedQuiz?.total === 200 ? 50 : undefined}
+                        userEmail={user?.email}
                       />
                     </div>
                   )}
@@ -2417,6 +2418,7 @@ export default function AdminPerformance({ user, profile, onNavigateTab }: Admin
                         <QuizReview
                           items={reviewItems || []}
                           questionsPerSection={selectedQuiz?.total === 300 ? 75 : selectedQuiz?.total === 200 ? 50 : undefined}
+                          userEmail={user?.email}
                         />
                       </div>
                     )}

@@ -14,6 +14,89 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_tutor_flags: {
+        Row: {
+          action_type: string
+          admin_notes: string | null
+          ai_response: string
+          citations: Json
+          created_at: string
+          id: string
+          question_id: string
+          resident_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          tier: string
+          user_id: string | null
+          user_prompt: string | null
+        }
+        Insert: {
+          action_type: string
+          admin_notes?: string | null
+          ai_response: string
+          citations?: Json
+          created_at?: string
+          id?: string
+          question_id: string
+          resident_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          tier?: string
+          user_id?: string | null
+          user_prompt?: string | null
+        }
+        Update: {
+          action_type?: string
+          admin_notes?: string | null
+          ai_response?: string
+          citations?: Json
+          created_at?: string
+          id?: string
+          question_id?: string
+          resident_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          tier?: string
+          user_id?: string | null
+          user_prompt?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_tutor_flags_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "questions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_tutor_usage: {
+        Row: {
+          request_count: number
+          tier2_count: number
+          updated_at: string
+          usage_date: string
+          user_id: string
+        }
+        Insert: {
+          request_count?: number
+          tier2_count?: number
+          updated_at?: string
+          usage_date: string
+          user_id: string
+        }
+        Update: {
+          request_count?: number
+          tier2_count?: number
+          updated_at?: string
+          usage_date?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       attendance: {
         Row: {
           created_at: string | null

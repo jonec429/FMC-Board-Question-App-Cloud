@@ -3,8 +3,10 @@
 import React, { useState, useMemo } from 'react';
 import { KNOWN_REPEAT_IDS } from './QuestionCard';
 import { formatIteId } from '@/lib/iteQuestionMap';
+import { getSharedDriveUrl } from '@/lib/studyResources';
 import QuestionStemDisplay from './QuestionStemDisplay';
-import { CheckCircle, XCircle } from './AppIcons';
+import AiTutorModal, { AiTutorQuestionInput } from './AiTutorModal';
+import { CheckCircle, XCircle, Sparkles, ExternalLink } from './AppIcons';
 import { ChevronLeft, ChevronRight, BarChart2, Layers, LayoutGrid } from 'lucide-react';
 
 export interface QuizReviewItem {
@@ -24,6 +26,7 @@ export interface QuizReviewProps {
   items: QuizReviewItem[];
   sectionSummaries?: SectionScoreSummary[];
   questionsPerSection?: number;
+  userEmail?: string;
 }
 
 const PAGE_SIZE = 25;
@@ -37,11 +40,13 @@ export default function QuizReview({
   items,
   sectionSummaries,
   questionsPerSection,
+  userEmail,
 }: QuizReviewProps) {
   const [filter, setFilter] = useState<'all' | 'incorrect' | 'correct'>('all');
   const [selectedSection, setSelectedSection] = useState<'all' | number>('all');
   const [currentPage, setCurrentPage] = useState(1);
   const [showMatrix, setShowMatrix] = useState<boolean>(false);
+  const [tutorTarget, setTutorTarget] = useState<{ question: AiTutorQuestionInput; selected: number | null | undefined } | null>(null);
 
   const safeItems = useMemo(() => items || [], [items]);
 
@@ -606,11 +611,42 @@ export default function QuizReview({
                 })}
               </div>
               {q.explanation && (
-                <div className="mt-4 text-sm text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl whitespace-pre-wrap leading-relaxed border border-slate-100 dark:border-slate-800">
-                  <span className="block text-[11px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">
-                    Critique &amp; Explanation
-                  </span>
-                  {q.explanation}
+                <div className="mt-4 text-sm text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl whitespace-pre-wrap leading-relaxed border border-slate-100 dark:border-slate-800 space-y-3">
+                  <div>
+                    <span className="block text-[11px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">
+                      Critique &amp; Explanation
+                    </span>
+                    {q.explanation}
+                  </div>
+                  <div className="pt-2 border-t border-slate-200/70 dark:border-slate-700/70 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setTutorTarget({ question: q, selected })}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/40 dark:hover:bg-purple-900/60 text-purple-700 dark:text-purple-300 text-xs font-bold border border-purple-200 dark:border-purple-800 transition-colors cursor-pointer"
+                    >
+                      <Sparkles className="w-3.5 h-3.5" />
+                      AI Board Prep Tutor
+                    </button>
+                    <a
+                      href="https://www.openevidence.com"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/40 dark:hover:bg-blue-900/60 text-blue-700 dark:text-blue-300 text-xs font-bold border border-blue-200 dark:border-blue-800 transition-colors"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      Open Evidence
+                    </a>
+                    <a
+                      href={getSharedDriveUrl(q.category, userEmail)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Open Board Review materials on the Shared Google Drive (Ascension SSO)"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-200 text-xs font-bold border border-amber-200 dark:border-amber-800 transition-colors"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      Board Review Materials (Shared Drive)
+                    </a>
+                  </div>
                 </div>
               )}
             </div>
@@ -653,6 +689,15 @@ export default function QuizReview({
             </button>
           </div>
         </div>
+      )}
+      {tutorTarget && (
+        <AiTutorModal
+          isOpen={Boolean(tutorTarget)}
+          onClose={() => setTutorTarget(null)}
+          question={tutorTarget.question}
+          userAnswer={tutorTarget.selected}
+          userEmail={userEmail}
+        />
       )}
     </div>
   );

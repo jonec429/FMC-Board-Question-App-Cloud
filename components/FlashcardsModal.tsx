@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { fetchAllPages } from '@/lib/supabasePagination';
 import { Question } from '@/lib/types';
 import { formatIteId } from '@/lib/iteQuestionMap';
+import { getSharedDriveUrl } from '@/lib/studyResources';
 import { getCareDimensionMeta } from '@/lib/careDimensions';
 import { getFlaggedQuestionIds, toggleFlaggedQuestion } from '@/lib/flaggedQuestions';
 import { evaluateFlashcardBadges } from '@/lib/gamification';
@@ -18,6 +19,7 @@ import {
   FlashcardProgressMap,
 } from '@/lib/flashcards';
 import QuestionStemDisplay from './QuestionStemDisplay';
+import AiTutorModal from './AiTutorModal';
 import {
   X,
   Shuffle,
@@ -76,6 +78,7 @@ export default function FlashcardsModal({
   // User Progress States
   const [progress, setProgress] = useState<FlashcardProgressMap>({});
   const [flaggedIds, setFlaggedIds] = useState<Set<string>>(new Set());
+  const [showAiTutor, setShowAiTutor] = useState(false);
   const earnedFlashcardBadgesRef = useRef<string[]>([]);
 
   // Load questions if not provided
@@ -252,7 +255,7 @@ export default function FlashcardsModal({
 
   // Global Keyboard Navigation
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || showAiTutor) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       // Don't trigger if user is in an input or select
@@ -288,7 +291,7 @@ export default function FlashcardsModal({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, handleFlip, handleNext, handlePrev, handleSetBox, handleToggleFlag, onClose]);
+  }, [isOpen, showAiTutor, handleFlip, handleNext, handlePrev, handleSetBox, handleToggleFlag, onClose]);
 
   if (!isOpen) return null;
 
@@ -662,15 +665,17 @@ export default function FlashcardsModal({
 
                     {/* Clinical External Resources */}
                     <div className="pt-2 flex flex-wrap gap-2 text-xs" onClick={e => e.stopPropagation()}>
-                      <a
-                        href={`https://gemini.google.com/gem/1Ep-wVXG0cSLhxna_SIbpMSANVs5xCm7X${userEmail ? `?authuser=${encodeURIComponent(userEmail)}` : ''}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/40 dark:hover:bg-purple-900/60 text-purple-700 dark:text-purple-300 font-bold border border-purple-200 dark:border-purple-800 transition-colors"
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setShowAiTutor(true);
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/40 dark:hover:bg-purple-900/60 text-purple-700 dark:text-purple-300 font-bold border border-purple-200 dark:border-purple-800 transition-colors cursor-pointer"
                       >
-                        <Gem className="w-3.5 h-3.5" />
-                        Board Prep Gem
-                      </a>
+                        <Sparkles className="w-3.5 h-3.5" />
+                        AI Board Prep Tutor
+                      </button>
                       <a
                         href="https://www.openevidence.com"
                         target="_blank"
@@ -681,13 +686,14 @@ export default function FlashcardsModal({
                         Open Evidence
                       </a>
                       <a
-                        href={`https://drive.google.com/drive/folders/1VSS2ZBtY486BUpZZKxrITrCOimd6b7Dp?usp=drive_link${userEmail ? `&authuser=${encodeURIComponent(userEmail)}` : ''}`}
+                        href={getSharedDriveUrl(currentQuestion.category, userEmail)}
                         target="_blank"
                         rel="noopener noreferrer"
+                        title="Open Board Review materials on the Shared Google Drive (Ascension SSO)"
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold border border-slate-200 dark:border-slate-700 transition-colors"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
-                        Topic Material
+                        Shared Drive Materials
                       </a>
                       <a
                         href={`https://mail.google.com/mail/?view=cm&fs=1&to=jonathan.carbungco@ascension.org&su=Question%20Feedback:%20FMC%20Flashcard%20-${encodeURIComponent(formatIteId(currentQuestion))}%20(App%20Question%20ID:%20${currentQuestion.id})}`}
@@ -780,6 +786,15 @@ export default function FlashcardsModal({
         </div>
 
       </div>
+
+      {isFlipped && currentQuestion && showAiTutor && (
+        <AiTutorModal
+          isOpen={showAiTutor}
+          onClose={() => setShowAiTutor(false)}
+          question={currentQuestion}
+          userEmail={userEmail}
+        />
+      )}
     </div>
   );
 }

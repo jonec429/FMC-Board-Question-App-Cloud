@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { withTimeout, formatDisplayName, formatTopicDisplay } from '@/lib/utils';
 import { fetchAllPages, fetchInBatches } from '@/lib/supabasePagination';
-import { Trophy, X, Loader2, Target, ExternalLink, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Save, Check, Layers, Lock } from './AppIcons';
+import { Trophy, X, Loader2, Target, ExternalLink, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Save, Check, Layers, Lock, Sparkles } from './AppIcons';
 import { ACHIEVEMENT_GROUPS, categorizeBadge } from './AchievementsModal';
 import { LeaderboardEntry, Profile, Result, UserBadge, Question, QotdPeerComparisonResponse, Block, BlockSchedule } from '@/lib/types';
 import { computeResidentReadiness, ResidentReadiness, ReadinessStatus } from '@/lib/residentRisk';
@@ -27,8 +27,10 @@ import { getAvailableAcademicYears, formatAcademicYear } from '@/lib/academicYea
 import RiskLegend from './RiskLegend';
 import WeakCategorySpotlight from './WeakCategorySpotlight';
 import { formatIteId } from '@/lib/iteQuestionMap';
+import { getSharedDriveUrl } from '@/lib/studyResources';
 import QuestionStemDisplay from './QuestionStemDisplay';
 import BoardReadinessTool from './BoardReadinessTool';
+import AiTutorModal from './AiTutorModal';
 
 interface MyStatsModalProps {
   onClose: () => void;
@@ -78,6 +80,7 @@ export default function MyStatsModal({
   const [activeTab, setActiveTab] = useState<'stats' | 'readiness' | 'apTracker' | 'achievements' | 'weakAreas' | 'pastQuizzes'>(initialTab || 'stats');
   const [achievementFilter, setAchievementFilter] = useState<'all' | 'earned' | 'locked'>('all');
   const [isSnapshotCollapsed, setIsSnapshotCollapsed] = useState(true);
+  const [aiTutorQuestion, setAiTutorQuestion] = useState<Question | null>(null);
 
   const { data: badgesCatalog = [], isLoading: loadingBadgesCatalog } = useQuery({
     queryKey: ['badges-catalog'],
@@ -96,6 +99,9 @@ export default function MyStatsModal({
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        if (aiTutorQuestion) {
+          return;
+        }
         if (showReadinessModal) {
           setShowReadinessModal(false);
         } else {
@@ -105,7 +111,7 @@ export default function MyStatsModal({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose, showReadinessModal]);
+  }, [onClose, showReadinessModal, aiTutorQuestion]);
 
   const toggleSnapshotCollapsed = () => {
     setIsSnapshotCollapsed((prev) => {
@@ -1601,6 +1607,7 @@ export default function MyStatsModal({
                     <QuizReview
                       items={reviewItems}
                       questionsPerSection={selectedQuiz?.total === 300 ? 75 : selectedQuiz?.total === 200 ? 50 : undefined}
+                      userEmail={userEmail}
                     />
                   ) : (
                     <p className="text-center text-slate-400 dark:text-slate-500 text-sm italic py-10">
@@ -1930,13 +1937,18 @@ export default function MyStatsModal({
                                   <ExternalLink className="w-3 h-3" />
                                   Open Evidence
                                 </a>
-                                <a href={`https://gemini.google.com/gem/1Ep-wVXG0cSLhxna_SIbpMSANVs5xCm7X${userEmail ? `?authuser=${encodeURIComponent(userEmail)}` : ''}`} target="_blank" rel="noopener noreferrer" title="Ensure you are logged into your Ascension SSO / work Google account" className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 bg-purple-500/10 hover:bg-purple-500/20 rounded-xl text-purple-300 text-xs font-bold transition-all border border-purple-500/20">
+                                <button
+                                  type="button"
+                                  onClick={() => setAiTutorQuestion(q)}
+                                  className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 bg-purple-500/15 hover:bg-purple-500/25 rounded-xl text-purple-200 text-xs font-bold transition-all border border-purple-500/30 cursor-pointer"
+                                  title="Open controlled AI Board Prep Tutor grounded in this ABFM critique"
+                                >
+                                  <Sparkles className="w-3.5 h-3.5 text-purple-300" />
+                                  AI Board Prep Tutor
+                                </button>
+                                <a href={getSharedDriveUrl(q.category, userEmail)} target="_blank" rel="noopener noreferrer" onClick={() => window.alert('To access this material, please ensure you are logged into your Ascension SSO / work Google account.')} className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 bg-white/5 hover:bg-white/10 rounded-xl text-slate-300 text-xs font-bold transition-all border border-white/10">
                                   <ExternalLink className="w-3 h-3" />
-                                  Board Prep Gem
-                                </a>
-                                <a href={`https://drive.google.com/drive/folders/1VSS2ZBtY486BUpZZKxrITrCOimd6b7Dp?usp=drive_link${userEmail ? `&authuser=${encodeURIComponent(userEmail)}` : ''}`} target="_blank" rel="noopener noreferrer" onClick={() => window.alert('To access this material, please ensure you are logged into your Ascension SSO / work Google account.')} className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 bg-white/5 hover:bg-white/10 rounded-xl text-slate-300 text-xs font-bold transition-all border border-white/10">
-                                  <ExternalLink className="w-3 h-3" />
-                                  Review Topic Material
+                                  Board Review Materials (Shared Drive)
                                 </a>
                               </div>
                             </div>
@@ -2174,6 +2186,15 @@ export default function MyStatsModal({
           userEmail={userEmail}
           initialQuestions={flashcardsDeckQuestions.length > 0 ? flashcardsDeckQuestions : undefined}
           initialCategory={flashcardsCategory}
+        />
+      )}
+
+      {aiTutorQuestion && (
+        <AiTutorModal
+          isOpen={Boolean(aiTutorQuestion)}
+          onClose={() => setAiTutorQuestion(null)}
+          question={aiTutorQuestion}
+          userEmail={userEmail}
         />
       )}
 

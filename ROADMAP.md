@@ -62,6 +62,19 @@ This file serves as the shared source of truth for development progress between 
 
 **Deployment:** Live in production at `brq.stvfamilymed.org`. Changes must be carefully tested and verified before deployment.
 
+### ▶️ Session Handoff — 2026-12-14 (Antigravity: Controlled In-App Gemini AI Board Prep Tutor & Faculty Audit Queue)
+**Shipped this session**:
+1. **Replaced Retiring External Gem Links with Controlled In-App AI Board Prep Tutor**:
+   - Created `lib/aiTutorTypes.ts`, `lib/aiTutor.ts`, and `components/AiTutorModal.tsx` powered by `@google/genai` (`gemini-3.5-flash-lite` on Google AI Studio) strictly as a **post-reveal supplemental study aid** (never replacing verbatim ABFM stems/critiques).
+   - **Tier 1 (Default — Closed-Book):** Strictly anchored to the server-fetched ABFM critique (`temperature: 0.15`), with 1-tap curated actions (`Why was my choice wrong?`, `Compare top choices`, `1-line high-yield pearl`, `What vignette twist flips this?`, `Pathophysiology breakdown`) + bounded 4-turn follow-ups and automatic legacy (`<=2023`) guideline warnings.
+   - **Tier 2 (Opt-In — "Check Current Guidelines"):** Uses Gemini Search Grounding (`tools: [{ googleSearch: {} }]`) filtered server-side against `APPROVED_GUIDELINE_DOMAINS` (USPSTF, AAFP, CDC, ACC/AHA, ADA, ACOG, IDSA, AAP, PubMed, etc.); gracefully reports `groundingUnavailable` without ungrounded guessing when Search Grounding quota/billing is not active, surfacing pre-populated OpenEvidence/AAFP/USPSTF/CDC links.
+2. **Exam-Integrity Locks, Rate Limiting & Faculty Audit Queue (`app/api/resident/ai-tutor/*`, `app/api/admin/ai-tutor-flags/route.ts`, `components/AdminAiTutorFlags.tsx`)**:
+   - Wired `<AiTutorModal />` strictly into all 5 post-reveal study surfaces (`QuestionCard.tsx`, `FlashcardsModal.tsx`, `MyStatsModal.tsx`, `QuizReview.tsx`, and revealed items in `QuestionSearchModal.tsx`).
+   - Added server-side pre-12:30 PM Eastern QOTD lock, per-user daily rate limiting (`ai_tutor_usage`: 40/day residents, 100/day faculty/admins), 1-click resident flagging (`ai_tutor_flags`), and a new **AI Tutor Audit** tab in `AdminConsole.tsx` (`ai_flags`).
+3. **Pending Deployment Prerequisites**:
+   - Add `GEMINI_API_KEY` to Vercel Environment Variables (and enable pay-as-you-go billing in Google AI Studio to unlock Tier 2 live Search Grounding + opt out of prompt training).
+   - Run `supabase/migrations/20261214_ai_tutor_tables.sql` in the Supabase SQL Editor.
+
 ### ▶️ Session Handoff — 2026-11-10 (Antigravity: Top-to-Bottom Code Audit, Stability & Hardening Engine)
 **Shipped this session**:
 1. **Zero-Loss Mobile Answer Persistence (`components/QuizEngine.tsx`)**:
@@ -817,6 +830,11 @@ This file serves as the shared source of truth for development progress between 
 
 ## 📅 Recent Updates (Changelog)
 *These items will appear in the app's "What's New" modal. Newest entries on top.*
+
+### 2026-12-14 — Controlled In-App AI Board Prep Tutor & Faculty Audit Queue (Antigravity)
+*   **In-App AI Board Prep Tutor (Replaces Retiring External Gems):** Added a grounded **AI Board Prep Tutor** drawer across all post-reveal study views (Practice Mode explanations, Quiz Reviews, Flashcards, Weak Areas, and revealed Question Bank Search items) while preserving verbatim ABFM critiques as primary truth.
+*   **Anti-Hallucination & Exam-Integrity Guardrails:** Strictly locked behind answer reveal (never available in active Quiz Mode, Mock Exams, or pre-12:30 PM QOTD). Features curated 1-tap study prompts (`Why was my choice wrong?`, `Compare top choices`, `1-line high-yield pearl`, `What vignette twist flips this?`, `Pathophysiology breakdown`), bounded 4-turn follow-ups, an opt-in **Check Current Guidelines** lookup filtered to approved medical domains (USPSTF, AAFP, CDC, ACC/AHA, ADA, ACOG, PubMed), and direct OpenEvidence/AAFP/Study Drive links.
+*   **Resident Flagging & Faculty AI Tutor Audit Tab:** Residents can flag inaccurate or unclear AI responses with 1 click; faculty and program admins can review, triage, and audit daily AI usage in the new **AI Tutor Audit** tab inside the Admin Console.
 
 ### 2026-12-09 — 2026 ABFM ITE Bank, Most Missed Bonus Block (+2 AP), 15 New Badges & Legacy Year Polish (Antigravity)
 *   **2026 ABFM ITE Question Bank & Daily Question (QOTD) Refresh:** Ingested all 200 2026 ABFM ITE questions (with embedded clinical images, official Care Dimension & Organ System dual-tagging, ABFM-deleted item filtering for Q135 & Q179, and 2026 Rasch scoring calibration) and added all 198 scored 2026 items to the Daily Question schedule starting Dec 10, 2026.

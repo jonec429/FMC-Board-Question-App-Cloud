@@ -17,13 +17,14 @@ import AssignQuizManager from './AssignQuizManager';
 import QotdAnalytics from './QotdAnalytics';
 import ChallengeTracker from './ChallengeTracker';
 import QuestionSearchModal from './QuestionSearchModal';
+import AdminAiTutorFlags from './AdminAiTutorFlags';
 import ErrorBoundary from './ErrorBoundary';
 import { getUserRole, isAdmin, canAccessAdmin, getRoleLabel } from '@/lib/roles';
 import { useAdminData } from '@/hooks/useAdminData';
 
 import { User, Profile } from '@/lib/types';
 
-export type TabId = 'performance' | 'challenge' | 'reporting' | 'roster' | 'attendance' | 'builder' | 'content' | 'questions' | 'notifications' | 'rollover' | 'assign' | 'qotd';
+export type TabId = 'performance' | 'challenge' | 'reporting' | 'roster' | 'attendance' | 'builder' | 'content' | 'questions' | 'notifications' | 'rollover' | 'assign' | 'qotd' | 'ai_flags';
 
 interface AdminConsoleProps {
   user?: User | null;
@@ -36,7 +37,7 @@ export default function AdminConsole({ user, profile, onExit, initialTab }: Admi
   const hasAccess = canAccessAdmin(user, profile);
   const userIsAdmin = isAdmin(user, profile);
   const adminOnlyTabs = new Set<TabId>(['roster', 'attendance', 'notifications', 'questions', 'builder', 'content', 'rollover']);
-  const validTabs = new Set<TabId>(['performance', 'challenge', 'reporting', 'roster', 'attendance', 'builder', 'questions', 'notifications', 'rollover', 'assign', 'qotd']);
+  const validTabs = new Set<TabId>(['performance', 'challenge', 'reporting', 'roster', 'attendance', 'builder', 'questions', 'notifications', 'rollover', 'assign', 'qotd', 'ai_flags']);
   const safeInitialTab: TabId =
     initialTab && validTabs.has(initialTab) && (userIsAdmin || !adminOnlyTabs.has(initialTab))
       ? initialTab
@@ -86,6 +87,7 @@ export default function AdminConsole({ user, profile, onExit, initialTab }: Admi
         { id: 'qotd', label: 'QOTD Analytics', icon: Flame, description: 'Daily question participation & accuracy' },
         { id: 'assign', label: 'Assign Quizzes', icon: Sparkles, description: 'Assign targeted practice' },
         { id: 'reporting', label: 'Reports & CCC Export', icon: FileText, description: 'Customized CCC review packets, dossiers, & CSVs' },
+        { id: 'ai_flags', label: 'AI Tutor Audit', icon: Sparkles, description: 'Review flagged AI responses & usage' },
       ],
     },
     {
@@ -238,6 +240,7 @@ export default function AdminConsole({ user, profile, onExit, initialTab }: Admi
               {activeTab === 'notifications' && <NotificationManager user={user} profile={profile} />}
               {activeTab === 'rollover' && <AnnualRollover user={user} onNavigate={(t) => setActiveTab(t as TabId)} />}
               {activeTab === 'assign' && <AssignQuizManager user={user} profile={profile} />}
+              {activeTab === 'ai_flags' && <AdminAiTutorFlags />}
             </ErrorBoundary>
           </main>
         </div>
