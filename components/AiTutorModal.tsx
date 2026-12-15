@@ -26,7 +26,7 @@ import {
   CheckCircle,
   BookOpen,
 } from './AppIcons';
-import { Send, Globe, HelpCircle } from 'lucide-react';
+import { Send, Globe } from 'lucide-react';
 
 export interface AiTutorQuestionInput {
   id?: string;
@@ -65,6 +65,7 @@ interface TutorMessage {
 }
 
 const TIER2_ENABLED = process.env.NEXT_PUBLIC_AI_TUTOR_TIER2_ENABLED === 'true';
+const DISCLAIMER_ACK_KEY = 'fmc_ai_tutor_disclaimer_ack_v1';
 
 // Client-side session cache for deterministic 1-tap actions (never caches groundingUnavailable)
 const tutorActionCache = new Map<string, AiTutorResponsePayload>();
@@ -187,8 +188,24 @@ export default function AiTutorModal({
   const [submittingFlagId, setSubmittingFlagId] = useState<string | null>(null);
   const [flaggedMessageIds, setFlaggedMessageIds] = useState<Record<string, boolean>>({});
   const [flagError, setFlagError] = useState<string | null>(null);
+  const [hasAcknowledged, setHasAcknowledged] = useState(false);
 
   const scrollEndRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(DISCLAIMER_ACK_KEY) === 'true') {
+        setHasAcknowledged(true);
+      }
+    } catch {}
+  }, []);
+
+  const handleAcknowledgeDisclaimer = () => {
+    try {
+      localStorage.setItem(DISCLAIMER_ACK_KEY, 'true');
+    } catch {}
+    setHasAcknowledged(true);
+  };
 
   const iteId = useMemo(() => formatIteId(question), [question]);
   const isLegacyYear = useMemo(() => {
@@ -514,6 +531,72 @@ export default function AiTutorModal({
           </div>
         )}
 
+        {!hasAcknowledged ? (
+          <div className="flex-1 overflow-y-auto px-5 py-6 sm:px-8 sm:py-8 bg-slate-50/60 dark:bg-slate-950/50 flex flex-col justify-between gap-6">
+            <div className="space-y-4">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-amber-100 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/70 flex items-center justify-center shrink-0">
+                  <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+                </div>
+                <div>
+                  <h4 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
+                    Before You Start — AI Study Aid Notice
+                  </h4>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    Please review these clinical, academic, and privacy safeguards once before using the AI Board Prep Tutor.
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-3 text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+                <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
+                  <div className="font-black text-slate-900 dark:text-white">
+                    1. AI Can Make Mistakes
+                  </div>
+                  <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                    Responses are AI-generated supplemental study explanations grounded in the verbatim ABFM critique. They may occasionally contain errors or omissions and never supersede the official ABFM critique or primary references. Use the <strong>Flag inaccurate</strong> button on any reply if something looks wrong.
+                  </p>
+                </div>
+
+                <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
+                  <div className="font-black text-slate-900 dark:text-white">
+                    2. Educational Use Only — Not for Patient Care
+                  </div>
+                  <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                    This tool is strictly for residency board exam preparation—not medical advice and not for direct patient care. Always verify drug dosing, lab cutoffs, and current guidelines with OpenEvidence, AAFP, USPSTF, or the Board Review materials on the Shared Google Drive.
+                  </p>
+                </div>
+
+                <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
+                  <div className="font-black text-slate-900 dark:text-white">
+                    3. Privacy &amp; Zero PHI
+                  </div>
+                  <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                    Questions are sent to Google&apos;s Gemini API (your name and email are never shared). Never enter real patient identifiers (PHI) or confidential institutional information.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 pt-2 border-t border-slate-200/80 dark:border-slate-800">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleAcknowledgeDisclaimer}
+                className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-black shadow-md shadow-indigo-500/20 transition-all cursor-pointer"
+              >
+                I Understand — Continue to AI Tutor
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
         {/* Quick Actions Bar */}
         <div className="px-4 py-3 sm:px-6 border-b border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2.5 shrink-0">
           <div className="flex flex-wrap gap-1.5">
@@ -778,12 +861,14 @@ export default function AiTutorModal({
             </button>
           </form>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-semibold text-slate-400 dark:text-slate-500">
-            <span className="inline-flex items-center gap-1">
-              <HelpCircle className="w-3 h-3" />
-              Question-scoped study help only — do not enter real patient info (PHI).
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+            <span className="inline-flex items-start gap-1.5 leading-snug">
+              <AlertTriangle className="w-3 h-3 text-amber-500 shrink-0 mt-0.5" />
+              <span>
+                AI-generated educational aid — may contain errors; not for patient care. Never enter PHI (processed via Google Gemini API). Always verify doses &amp; guidelines.
+              </span>
             </span>
-            <span>
+            <span className="shrink-0 text-slate-400 dark:text-slate-500">
               {Math.max(0, MAX_FOLLOWUP_TURNS - followUpsUsed)} of {MAX_FOLLOWUP_TURNS} follow-ups remaining
             </span>
           </div>
@@ -817,6 +902,8 @@ export default function AiTutorModal({
             ))}
           </div>
         </div>
+          </>
+        )}
       </div>
     </div>
   );
