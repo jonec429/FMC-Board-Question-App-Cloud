@@ -62,6 +62,20 @@ This file serves as the shared source of truth for development progress between 
 
 **Deployment:** Live in production at `brq.stvfamilymed.org`. Changes must be carefully tested and verified before deployment.
 
+### ▶️ Session Handoff — 2026-12-15 (Antigravity: 10 New Achievement Badges Across AI Tutor, Remediation, Flashcards, Volume, QOTD & Attendance)
+**Shipped this session**:
+1. **Verified Previously Parked Badges Already Live**:
+   - Confirmed `Top of the Class`, `Comeback Kid` ($\ge 15\%$), and `Comeback Kid (Gold)` ($\ge 20\%$) were already implemented in `lib/gamification.ts` and seeded in prior migrations; updated Parked Ideas in `ROADMAP.md` to reflect `✅ Shipped`.
+2. **10 New Achievement Badges (`supabase/migrations/20261215_new_badges_batch.sql`, `lib/gamification.ts`, `components/AiTutorModal.tsx`)**:
+   - **AI Board Prep Tutor**: `Tutor Explorer` (🤖 — used AI Tutor on a revealed question) and `Guideline Sleuth` (🔎 — used Tier 2 *Check Current Guidelines* lookup), evaluated once per session in `AiTutorModal.tsx` via `evaluateAiTutorBadges()`.
+   - **Remediation & Growth**: `Phoenix Rising` (🐦‍🔥 — 25 previously missed questions answered correctly later) and `Clean Slate` (🧼 — 50 previously missed questions answered correctly later).
+   - **Leitner Flashcards**: `Flashcard Virtuoso` (🧠 — 100 flashcards mastered into Leitner Box 3).
+   - **High-Volume Question Clubs**: `2.5k Club` (🛰️ — 2,500 total questions) and `3k Club` (💫 — 3,000 total questions).
+   - **QOTD Depth**: `Sharpshooter III` (🔱 — 20 consecutive days of correct QOTD answers).
+   - **Attendance Milestones**: `Conference Champion` (🎙️ — 25+ conference sessions) and `Grand Rounds Legend` (📜 — 50+ conference sessions).
+3. **Pending Deployment Prerequisite**:
+   - Run `supabase/migrations/20261215_new_badges_batch.sql` in the Supabase SQL Editor (alongside `20261214_ai_tutor_tables.sql` if not yet run).
+
 ### ▶️ Session Handoff — 2026-12-14 (Antigravity: Controlled In-App Gemini AI Board Prep Tutor & Faculty Audit Queue)
 **Shipped this session**:
 1. **Replaced Retiring External Gem Links with Controlled In-App AI Board Prep Tutor**:
@@ -805,9 +819,9 @@ This file serves as the shared source of truth for development progress between 
 - **Review prior quizzes** *(✅ Shipped)*: Lets residents revisit any past quiz under My Performance.
 - **Block rename in Curriculum Manager** *(✅ Shipped & Hardened)*: Inline-edit a block's title in `CurriculumManager.tsx`, propagating changes safely to existing `results` and `quiz_sessions`.
 - **Quiz Mode vs Practice Mode** *(✅ Shipped — `QuizEngine.tsx`)*: Mode toggle (`Practice` vs `Quiz`) before starting any non-QOTD, non-demo quiz.
-- **New Achievements (Badges)**:
-  - *Top of the Class*: Maintain the most academic points in the program for 3 consecutive months.
-  - *Comeback Kid*: Improve performance in a block by 20% compared to the last block completed.
+- **New Achievements (Badges)** *(✅ Shipped — `lib/gamification.ts`)*:
+  - *Top of the Class* *(✅ Shipped 2026-06-16 / 2026-11-20)*: Claimed the #1 spot on the program Academic Points leaderboard (`evaluateLeaderboardBadges` + `take_leaderboard_snapshot`).
+  - *Comeback Kid & Comeback Kid (Gold)* *(✅ Shipped 2026-08-18 / 2026-11-27)*: Improved block score by ≥15% (`Comeback Kid`) or ≥20% (`Comeback Kid (Gold)`) compared to the previous block.
 - **Red-Team Security & Repo Hygiene (Tabled 2026-11-27 — Low Immediate Risk for Closed Cohort)**:
   - *Anti-Cheat / Server-Side Quiz Grading & Write Lockdown*: Move quiz scoring, Academic Points computation, and advisor-meeting validation strictly server-side, and lock down direct resident `INSERT`/`UPDATE` RLS policies on `results`, `question_attempts`, `user_streaks`, `user_badges`, and `profiles.role` (after removing client-side `role` writes on signup/sync).
   - *QOTD Server-Side Answer Gating Before 12:30 PM*: Strip `correct_index` and `explanation` from `qotd_schedule` client queries and gate `/api/resident/qotd-comparison` option breakdowns until `isPastNoonEastern()`.
@@ -830,6 +844,10 @@ This file serves as the shared source of truth for development progress between 
 
 ## 📅 Recent Updates (Changelog)
 *These items will appear in the app's "What's New" modal. Newest entries on top.*
+
+### 2026-12-15 — 10 New Achievement Badges (Antigravity)
+*   **AI Tutor Badges:** Added `Tutor Explorer` (🤖) for breaking down a revealed question with the AI Board Prep Tutor and `Guideline Sleuth` (🔎) for verifying clinical recommendations with **Check Current Guidelines**.
+*   **Remediation, Flashcard & Volume Milestones:** Added `Phoenix Rising` (🐦‍🔥, 25 redeemed misses), `Clean Slate` (🧼, 50 redeemed misses), `Flashcard Virtuoso` (🧠, 100 Box 3 cards), `2.5k Club` (🛰️), `3k Club` (💫), `Sharpshooter III` (🔱, 20-day QOTD correct streak), `Conference Champion` (🎙️, 25+ sessions), and `Grand Rounds Legend` (📜, 50+ sessions).
 
 ### 2026-12-14 — Controlled In-App AI Board Prep Tutor & Faculty Audit Queue (Antigravity)
 *   **In-App AI Board Prep Tutor (Replaces Retiring External Gems):** Added a grounded **AI Board Prep Tutor** drawer across all post-reveal study views (Practice Mode explanations, Quiz Reviews, Flashcards, Weak Areas, and revealed Question Bank Search items) while preserving verbatim ABFM critiques as primary truth.

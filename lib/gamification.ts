@@ -160,6 +160,7 @@ export async function processGamification(
       // Sharpshooter — correct QOTD answers on consecutive days (correct-streak, not just participation).
       await evaluateBadge('Sharpshooter', current_qotd_correct_streak >= 5, { description: 'Answered QOTD correctly 5 consecutive days in a row.', icon: '🎯', type: 'qotd' });
       await evaluateBadge('Sharpshooter II', current_qotd_correct_streak >= 10, { description: 'Answered QOTD correctly 10 consecutive days in a row.', icon: '🏹', type: 'qotd' });
+      await evaluateBadge('Sharpshooter III', current_qotd_correct_streak >= 20, { description: 'Answered QOTD correctly 20 consecutive days in a row.', icon: '🔱', type: 'qotd' });
 
       // Check "Just in Time" — answered in the 5 minutes before the 12:30 PM unlock
       if (estHour === 12 && estMinute >= 25 && estMinute <= 29) {
@@ -282,6 +283,8 @@ export async function processGamification(
         if (totalQCount >= 1000) await evaluateBadge('1k Club', true);
         if (totalQCount >= 1500) await evaluateBadge('1.5k Club', true, { description: 'Answered 1,500 total questions across blocks, custom quizzes, and QOTD.', icon: '🚀', type: 'block' });
         if (totalQCount >= 2000) await evaluateBadge('2k Club', true, { description: 'Answered 2,000 total questions across blocks, custom quizzes, and QOTD.', icon: '🌌', type: 'block' });
+        if (totalQCount >= 2500) await evaluateBadge('2.5k Club', true, { description: 'Answered 2,500 total questions across blocks, custom quizzes, and QOTD.', icon: '🛰️', type: 'block' });
+        if (totalQCount >= 3000) await evaluateBadge('3k Club', true, { description: 'Answered 3,000 total questions across blocks, custom quizzes, and QOTD.', icon: '💫', type: 'block' });
       }
 
       // Ahead of the Curve — 3+ distinct assigned curriculum blocks submitted Early
@@ -553,6 +556,20 @@ export async function processGamification(
         await evaluateBadge('Redemption Arc', true, {
           description: 'Answered 10 previously missed questions correctly on a later attempt.',
           icon: '🔄',
+          type: 'block',
+        });
+      }
+      if (redeemedCount >= 25) {
+        await evaluateBadge('Phoenix Rising', true, {
+          description: 'Answered 25 previously missed questions correctly on a later attempt.',
+          icon: '🐦‍🔥',
+          type: 'block',
+        });
+      }
+      if (redeemedCount >= 50) {
+        await evaluateBadge('Clean Slate', true, {
+          description: 'Answered 50 previously missed questions correctly on a later attempt.',
+          icon: '🧼',
           type: 'block',
         });
       }
@@ -1142,6 +1159,13 @@ export async function evaluateFlashcardBadges(
         type: 'block',
       },
       {
+        qualifies: box3Count >= 100 && !earnedSet.has('Flashcard Virtuoso'),
+        name: 'Flashcard Virtuoso',
+        description: 'Mastered 100 flashcards into Leitner Box 3.',
+        icon: '🧠',
+        type: 'block',
+      },
+      {
         qualifies: hasSweptDeck && !earnedSet.has('Deck Sweeper'),
         name: 'Deck Sweeper',
         description: 'Mastered an entire Organ System or Care Dimension flashcard deck (10+ cards) into Box 3.',
@@ -1341,6 +1365,20 @@ export async function evaluateMilestoneAndAttendanceBadges(
         type: 'general',
       },
       {
+        qualifies: attendanceCount >= 25 && !earnedSet.has('Conference Champion'),
+        name: 'Conference Champion',
+        description: 'Attended 25 or more conference sessions.',
+        icon: '🎙️',
+        type: 'general',
+      },
+      {
+        qualifies: attendanceCount >= 50 && !earnedSet.has('Grand Rounds Legend'),
+        name: 'Grand Rounds Legend',
+        description: 'Attended 50 or more conference sessions.',
+        icon: '📜',
+        type: 'general',
+      },
+      {
         qualifies: hasAdvisorMeeting && !earnedSet.has('Advisor Check-In'),
         name: 'Advisor Check-In',
         description: 'Completed and logged a faculty advisor check-in meeting.',
@@ -1353,6 +1391,38 @@ export async function evaluateMilestoneAndAttendanceBadges(
     return await awardBadgeDefinitions(userId, candidates);
   } catch (err) {
     console.error('Error in evaluateMilestoneAndAttendanceBadges:', err);
+    return [];
+  }
+}
+
+/**
+ * Evaluates and awards AI Board Prep Tutor badges after a successful post-reveal tutor response.
+ */
+export async function evaluateAiTutorBadges(
+  userId: string,
+  action: string,
+  groundingUnavailable?: boolean
+): Promise<{ id: string; name: string; description: string; icon: string }[]> {
+  if (!userId) return [];
+  try {
+    return await awardBadgeDefinitions(userId, [
+      {
+        qualifies: true,
+        name: 'Tutor Explorer',
+        description: 'Used the AI Board Prep Tutor to break down a revealed question.',
+        icon: '🤖',
+        type: 'block',
+      },
+      {
+        qualifies: action === 'check_guidelines' && !groundingUnavailable,
+        name: 'Guideline Sleuth',
+        description: "Used the AI Tutor's Check Current Guidelines lookup to verify clinical recommendations.",
+        icon: '🔎',
+        type: 'block',
+      },
+    ]);
+  } catch (err) {
+    console.error('Error in evaluateAiTutorBadges:', err);
     return [];
   }
 }

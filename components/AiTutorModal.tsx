@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { supabase } from '@/lib/supabase';
+import { evaluateAiTutorBadges } from '@/lib/gamification';
 import { getRecommendedStudyResources, getSharedDriveUrl } from '@/lib/studyResources';
 import { formatIteId } from '@/lib/iteQuestionMap';
 import {
@@ -177,6 +178,7 @@ export default function AiTutorModal({
   userEmail,
 }: AiTutorModalProps) {
   const [messages, setMessages] = useState<TutorMessage[]>([]);
+  const evaluatedBadgeKeysRef = useRef<Set<string>>(new Set());
   const [followUpInput, setFollowUpInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [activeAction, setActiveAction] = useState<AiTutorAction | null>(null);
@@ -393,6 +395,29 @@ export default function AiTutorModal({
         model: payload.model,
       };
       setMessages((prev) => [...prev, assistantMsg]);
+
+      const badgeKey =
+        payload.action === 'check_guidelines' && !payload.groundingUnavailable
+          ? 'check_guidelines'
+          : 'tier1';
+      if (session.user?.id && !evaluatedBadgeKeysRef.current.has(badgeKey)) {
+        evaluatedBadgeKeysRef.current.add(badgeKey);
+        evaluateAiTutorBadges(session.user.id, payload.action, payload.groundingUnavailable)
+          .then((awarded) => {
+            if (awarded && awarded.length > 0) {
+              try {
+                const existingRecent = JSON.parse(localStorage.getItem('recent_badges') || '[]');
+                const combined = [...existingRecent, ...awarded];
+                const uniqueMap = new Map();
+                combined.forEach((b: { id?: string; name?: string }) =>
+                  uniqueMap.set(b.id || b.name, b)
+                );
+                localStorage.setItem('recent_badges', JSON.stringify(Array.from(uniqueMap.values())));
+              } catch {}
+            }
+          })
+          .catch(() => {});
+      }
     } catch (err: unknown) {
       const errMsg = err instanceof Error ? err.message : 'Unable to reach AI Board Prep Tutor.';
       setMessages((prev) => [
