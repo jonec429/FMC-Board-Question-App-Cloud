@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getAdminSupabase, getAuthenticatedUser } from '@/lib/supabaseServer';
 import { QotdPeerComparisonResponse, QotdOptionDistribution } from '@/lib/types';
 import { getTodayDateString } from '@/lib/qotd';
+import { isPastNoonEastern } from '@/lib/timezone';
 import { computeQotdStreak, computeMaxQotdStreak } from '@/lib/streaks';
 
 export const dynamic = 'force-dynamic';
@@ -24,52 +25,68 @@ export async function GET(request: Request) {
     const todayStr = getTodayDateString();
 
     // 1. If questionId is provided, calculate anonymous option breakdown
+    // Gate today's QOTD option breakdown until 12:30 PM Eastern so answer distribution cannot leak early.
     let questionStats: QotdPeerComparisonResponse['questionStats'] = null;
+    const pastNoon = isPastNoonEastern();
 
     if (questionId && questionId !== STREAK_SAVER_PLACEHOLDER_QID) {
-      const [qDataRes, qAttemptsRes] = await Promise.all([
-        supabaseAdmin
-          .from('questions')
-          .select('options')
-          .eq('id', questionId)
-          .maybeSingle(),
-        supabaseAdmin
-          .from('question_attempts')
-          .select('is_correct, selected_index')
-          .eq('question_id', questionId)
-          .eq('is_qotd', true),
-      ]);
-
-      const numOptions = Array.isArray(qDataRes.data?.options) ? qDataRes.data.options.length : 5;
-      const qAttempts = qAttemptsRes.data || [];
-      const totalResponders = qAttempts.length;
-      let correctCount = 0;
-      const rawOptionCounts: Record<number, number> = {};
-
-      qAttempts.forEach((a) => {
-        if (a.is_correct) correctCount++;
-        if (a.selected_index != null) {
-          rawOptionCounts[a.selected_index] = (rawOptionCounts[a.selected_index] || 0) + 1;
+      let isLockedTodayQotd = false;
+      if (!pastNoon) {
+        const { data: todaySchedule } = await supabaseAdmin
+          .from('qotd_schedule')
+          .select('question_id')
+          .eq('schedule_date', todayStr)
+          .maybeSingle();
+        if (todaySchedule?.question_id === questionId) {
+          isLockedTodayQotd = true;
         }
-      });
-
-      const optionCounts: Record<number, QotdOptionDistribution> = {};
-      for (let i = 0; i < numOptions; i++) {
-        const count = rawOptionCounts[i] || 0;
-        optionCounts[i] = {
-          count,
-          pct: totalResponders > 0 ? Math.round((count / totalResponders) * 100) : 0,
-        };
       }
 
-      questionStats = {
-        questionId,
-        totalResponders,
-        correctCount,
-        incorrectCount: totalResponders - correctCount,
-        accuracyPct: totalResponders > 0 ? Math.round((correctCount / totalResponders) * 100) : 0,
-        optionCounts,
-      };
+      if (!isLockedTodayQotd) {
+        const [qDataRes, qAttemptsRes] = await Promise.all([
+          supabaseAdmin
+            .from('questions')
+            .select('options')
+            .eq('id', questionId)
+            .maybeSingle(),
+          supabaseAdmin
+            .from('question_attempts')
+            .select('is_correct, selected_index')
+            .eq('question_id', questionId)
+            .eq('is_qotd', true),
+        ]);
+
+        const numOptions = Array.isArray(qDataRes.data?.options) ? qDataRes.data.options.length : 5;
+        const qAttempts = qAttemptsRes.data || [];
+        const totalResponders = qAttempts.length;
+        let correctCount = 0;
+        const rawOptionCounts: Record<number, number> = {};
+
+        qAttempts.forEach((a) => {
+          if (a.is_correct) correctCount++;
+          if (a.selected_index != null) {
+            rawOptionCounts[a.selected_index] = (rawOptionCounts[a.selected_index] || 0) + 1;
+          }
+        });
+
+        const optionCounts: Record<number, QotdOptionDistribution> = {};
+        for (let i = 0; i < numOptions; i++) {
+          const count = rawOptionCounts[i] || 0;
+          optionCounts[i] = {
+            count,
+            pct: totalResponders > 0 ? Math.round((count / totalResponders) * 100) : 0,
+          };
+        }
+
+        questionStats = {
+          questionId,
+          totalResponders,
+          correctCount,
+          incorrectCount: totalResponders - correctCount,
+          accuracyPct: totalResponders > 0 ? Math.round((correctCount / totalResponders) * 100) : 0,
+          optionCounts,
+        };
+      }
     }
 
     // 2. Program-wide cumulative QOTD aggregates (anonymous benchmark)

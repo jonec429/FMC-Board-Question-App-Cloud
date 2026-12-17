@@ -62,6 +62,16 @@ This file serves as the shared source of truth for development progress between 
 
 **Deployment:** Live in production at `brq.stvfamilymed.org`. Changes must be carefully tested and verified before deployment.
 
+### ▶️ Session Handoff — 2026-12-17 (Antigravity: Red-Team Security Hardening — Profile Role Lock & Pre-12:30 PM QOTD Answer Gating)
+**Shipped this session**:
+1. **Supabase `profiles.role` Privilege-Escalation Lock & `results` RLS Cleanup (`supabase/migrations/20261217_security_hardening.sql` — applied directly via Supabase MCP)**:
+   - Added `BEFORE INSERT OR UPDATE` trigger `trg_protect_profile_role` (`protect_profile_role()`) on `public.profiles` so non-privileged clients can never escalate `profiles.role` (canonically derived from `authorized_roster`, defaulting to `'resident'`).
+   - Replaced the legacy `"Admins can view all results"` RLS policy on `public.results` (which previously checked mutable `profiles.role = 'admin'`) with `public.is_admin_or_faculty()`.
+2. **Server-Side QOTD Answer Gating Before 12:30 PM Eastern**:
+   - Created `GET /api/resident/qotd-today` (`app/api/resident/qotd-today/route.ts`) and updated `getQotdQuestion()` in `lib/qotd.ts` so `correct_index` and `explanation` are stripped server-side before `12:30 PM ET`.
+   - Created `POST /api/resident/qotd-submit` (`app/api/resident/qotd-submit/route.ts`) and updated `QuizEngine.tsx` + `lib/gamification.ts` so QOTD is graded and `current_qotd_correct_streak` is updated server-side without returning `is_correct` before `12:30 PM ET` (with automatic hydration once `12:30 PM ET` arrives).
+   - Gated `app/api/resident/qotd-comparison/route.ts` so `questionStats` (option distribution & accuracy) for today's QOTD is omitted until `isPastNoonEastern()`.
+
 ### ▶️ Session Handoff — 2026-12-15 (Antigravity: 10 New Achievement Badges Across AI Tutor, Remediation, Flashcards, Volume, QOTD & Attendance)
 **Shipped this session**:
 1. **Verified Previously Parked Badges Already Live**:
@@ -822,9 +832,9 @@ This file serves as the shared source of truth for development progress between 
 - **New Achievements (Badges)** *(✅ Shipped — `lib/gamification.ts`)*:
   - *Top of the Class* *(✅ Shipped 2026-06-16 / 2026-11-20)*: Claimed the #1 spot on the program Academic Points leaderboard (`evaluateLeaderboardBadges` + `take_leaderboard_snapshot`).
   - *Comeback Kid & Comeback Kid (Gold)* *(✅ Shipped 2026-08-18 / 2026-11-27)*: Improved block score by ≥15% (`Comeback Kid`) or ≥20% (`Comeback Kid (Gold)`) compared to the previous block.
-- **Red-Team Security & Repo Hygiene (Tabled 2026-11-27 — Low Immediate Risk for Closed Cohort)**:
-  - *Anti-Cheat / Server-Side Quiz Grading & Write Lockdown*: Move quiz scoring, Academic Points computation, and advisor-meeting validation strictly server-side, and lock down direct resident `INSERT`/`UPDATE` RLS policies on `results`, `question_attempts`, `user_streaks`, `user_badges`, and `profiles.role` (after removing client-side `role` writes on signup/sync).
-  - *QOTD Server-Side Answer Gating Before 12:30 PM*: Strip `correct_index` and `explanation` from `qotd_schedule` client queries and gate `/api/resident/qotd-comparison` option breakdowns until `isPastNoonEastern()`.
+- **Red-Team Security & Repo Hygiene (Partially Shipped 2026-12-17 — Remaining Items Tabled for Closed Cohort)**:
+  - *Anti-Cheat / Server-Side Quiz Grading & Write Lockdown*: `profiles.role` privilege-escalation trigger and `results` admin policy hardening **✅ Shipped 2026-12-17**; moving full block/custom quiz scoring, Academic Points computation, and advisor-meeting validation strictly server-side with full `results`/`question_attempts`/`user_streaks`/`user_badges` RLS write lockdown remains tabled.
+  - *QOTD Server-Side Answer Gating Before 12:30 PM* *(✅ Shipped 2026-12-17)*: Stripped `correct_index` and `explanation` from `/api/resident/qotd-today` before 12:30 PM ET, graded QOTD server-side via `/api/resident/qotd-submit`, and gated `/api/resident/qotd-comparison` option breakdowns until `isPastNoonEastern()`.
   - *Git Repository History Pruning*: Keep repo strictly private; optionally purge historical resident CSVs (`roster.csv`, `attendance.csv`, `results.csv`) and 28 MB `data/scratch/` dumps from Git history using `git filter-repo` if repo access is ever widened.
 
 ## 🗄️ Abandoned / Dropped Ideas
@@ -844,6 +854,10 @@ This file serves as the shared source of truth for development progress between 
 
 ## 📅 Recent Updates (Changelog)
 *These items will appear in the app's "What's New" modal. Newest entries on top.*
+
+### 2026-12-17 — Security Hardening: Profile Role Lock & Pre-12:30 PM QOTD Answer Gating (Antigravity)
+*   **QOTD Server-Side Answer Gating:** Today's QOTD (`correct_index`, `explanation`, server-side grading, and peer option breakdowns) is now strictly gated server-side until `12:30 PM ET` via `/api/resident/qotd-today`, `/api/resident/qotd-submit`, and `/api/resident/qotd-comparison`.
+*   **Database Role & Policy Hardening:** Added a `BEFORE INSERT OR UPDATE` trigger on `profiles` to prevent client-side role escalation and updated the `results` admin `SELECT` policy to use `is_admin_or_faculty()`.
 
 ### 2026-12-15 — 10 New Achievement Badges (Antigravity)
 *   **AI Tutor Badges:** Added `Tutor Explorer` (🤖) for breaking down a revealed question with the AI Board Prep Tutor and `Guideline Sleuth` (🔎) for verifying clinical recommendations with **Check Current Guidelines**.

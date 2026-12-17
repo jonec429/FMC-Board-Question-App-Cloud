@@ -27,28 +27,32 @@ export function getTodayDateString(date: Date = new Date()): string {
 }
 
 /**
- * Fetches the specific question for the day directly from the qotd_schedule table.
+ * Fetches the specific question for the day via the server-side QOTD endpoint.
+ * Before 12:30 PM Eastern, `correct_index` and `explanation` are stripped server-side.
  */
 export async function getQotdQuestion(signal?: AbortSignal) {
-  const todayStr = getTodayDateString();
+  try {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    if (!session?.access_token) return null;
 
-  let query = supabase
-    .from('qotd_schedule')
-    .select('question:questions(*)')
-    .eq('schedule_date', todayStr);
+    const res = await fetch(`/api/resident/qotd-today?_t=${Date.now()}`, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${session.access_token}`,
+      },
+      cache: 'no-store',
+      signal,
+    });
 
-  if (signal) query = query.abortSignal(signal);
-
-  // .maybeSingle() must be the terminal call: it returns a builder that no longer
-  // exposes .abortSignal(), so the abort signal has to be attached before it.
-  const { data, error } = await query.maybeSingle();
-
-  if (error || !data || !data.question) {
-    // Graceful fallback for weekends or if the schedule table hasn't been populated
+    if (!res.ok) return null;
+    const payload = await res.json();
+    return payload?.question ?? null;
+  } catch (err: unknown) {
+    if (err instanceof Error && err.name === 'AbortError') throw err;
     return null;
   }
-
-  return data.question;
 }
 
 export interface QotdHistoryItem {

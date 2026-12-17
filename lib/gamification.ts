@@ -25,7 +25,7 @@ export const ITE_SCORED_COUNTS: Record<(typeof ITE_BADGE_YEARS)[number], number>
 export async function processGamification(
   userId: string,
   isQotd: boolean,
-  isCorrect: boolean,
+  isCorrect: boolean | null,
   questionId?: string,
   totalQuestionsAnsweredInBlock?: number,
   blockScorePercentage?: number,
@@ -132,12 +132,13 @@ export async function processGamification(
         current_qotd_streak += 1;
         max_qotd_streak = Math.max(max_qotd_streak, current_qotd_streak);
 
-        if (isCorrect) {
+        if (isCorrect === true) {
           current_qotd_correct_streak += 1;
           max_qotd_correct_streak = Math.max(max_qotd_correct_streak, current_qotd_correct_streak);
-        } else {
+        } else if (isCorrect === false) {
           current_qotd_correct_streak = 0;
         }
+        // When isCorrect === null (pre-12:30 PM server-graded QOTD), preserve server-updated streak
       }
 
       // Save updated streaks

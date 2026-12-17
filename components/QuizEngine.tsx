@@ -9,7 +9,7 @@ import QuestionNavigator from './QuestionNavigator';
 import { ChevronRight, ChevronLeft, Clock, Save, Loader2, X, CheckCircle, Sparkles } from './AppIcons';
 import { withTimeout } from '@/lib/utils';
 import { getCurrentAcademicYear } from '@/lib/academicYear';
-import { getTodayDateString, isPastNoon } from '@/lib/qotd';
+import { getQotdQuestion, getTodayDateString, isPastNoon } from '@/lib/qotd';
 import { getEasternDateString, isPastNoonEastern, getEasternTzAbbreviation } from '@/lib/timezone';
 import { processGamification, awardMockExamBadges, evaluateQotdReactionBadge, evaluateGiantSlayerBadge } from '@/lib/gamification';
 import BreakLounge from './BreakLounge';
@@ -202,6 +202,35 @@ export default function QuizEngine({
     }, 20000);
     return () => clearInterval(interval);
   }, [isQotd]);
+
+  // Once 12:30 PM Eastern arrives, hydrate QOTD correct_index & explanation if stripped earlier
+  useEffect(() => {
+    if (!isQotd || !pastNoon) return;
+    const currentQ = questions[0];
+    if (currentQ && currentQ.correct_index !== null && currentQ.correct_index !== undefined) return;
+    let cancelled = false;
+    getQotdQuestion()
+      .then((unlockedQ) => {
+        if (cancelled || !unlockedQ) return;
+        setQuestions([unlockedQ]);
+        setResultData((prev: any) => {
+          if (!prev) return prev;
+          const userChoice = answers[0];
+          const isCorrect = userChoice !== undefined && userChoice === unlockedQ.correct_index;
+          return {
+            ...prev,
+            score: isCorrect ? 1 : 0,
+            percentage: isCorrect ? 100 : 0,
+            questions: [unlockedQ],
+            missedQuestions: isCorrect ? [] : [{ q: unlockedQ, idx: 0, isCorrect: false }],
+          };
+        });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isQotd, pastNoon, questions, answers]);
 
   const fetchPeerComparison = useCallback(async (questionId: string) => {
     try {
@@ -1017,6 +1046,11 @@ export default function QuizEngine({
         }
       }
 
+      let qotdServerIsCorrect: boolean | null =
+        questions[0]?.correct_index !== null && questions[0]?.correct_index !== undefined
+          ? finalAnswers[0] === questions[0].correct_index
+          : null;
+
       if (!isQotd) {
         if (!resultSavedRef.current) {
           const { error: resErr } = await withTimeout(supabase.from('results').insert(result), 15000);
@@ -1037,16 +1071,37 @@ export default function QuizEngine({
           attemptsSavedRef.current = true;
         }
       } else if (isQotd) {
-        // For QOTD, only save the attempt, not a full block result
+        // For QOTD, grade and record server-side so correct_index/is_correct never leak before 12:30 PM ET
         if (!attemptsSavedRef.current) {
-          const { error: qotdAttErr } = await withTimeout(supabase.from('question_attempts').insert({
-            user_id: user.id,
-            question_id: questions[0].id,
-            is_correct: finalAnswers[0] === questions[0].correct_index,
-            selected_index: finalAnswers[0] ?? null,
-            is_qotd: true
-          }), 30000);
-          if (qotdAttErr) throw qotdAttErr;
+          const {
+            data: { session: qotdSession },
+          } = await supabase.auth.getSession();
+          if (!qotdSession?.access_token) {
+            throw new Error('Please sign in again to submit QOTD.');
+          }
+          const qotdRes = await withTimeout(
+            fetch('/api/resident/qotd-submit', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${qotdSession.access_token}`,
+              },
+              body: JSON.stringify({
+                questionId: questions[0].id,
+                selectedIndex: finalAnswers[0] ?? null,
+              }),
+            }),
+            30000
+          );
+          const qotdPayload = await qotdRes.json().catch(() => ({}));
+          if (!qotdRes.ok) {
+            throw new Error(qotdPayload?.error || 'Failed to save QOTD attempt');
+          }
+          if (typeof qotdPayload?.isCorrect === 'boolean') {
+            qotdServerIsCorrect = qotdPayload.isCorrect;
+          } else {
+            qotdServerIsCorrect = null;
+          }
           attemptsSavedRef.current = true;
         }
       }
@@ -1088,7 +1143,7 @@ export default function QuizEngine({
         processGamification(
           user.id,
           !!isQotd,
-          finalAnswers[0] === questions[0].correct_index,
+          isQotd ? qotdServerIsCorrect : finalAnswers[0] === questions[0].correct_index,
           questions[0].id,
           questions.length,
           result.percentage,
