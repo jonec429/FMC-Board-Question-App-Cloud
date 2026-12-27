@@ -438,7 +438,6 @@ export default function ChallengeTracker({ adminData, user, profile }: Challenge
                 </div>
               </div>
             </div>
-            </div>
           </div>
           </div>
         </CollapsibleAdminBox>
