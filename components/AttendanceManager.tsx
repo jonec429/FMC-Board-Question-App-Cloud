@@ -8,6 +8,7 @@ import Papa from 'papaparse';
 import { getCurrentAcademicYear, getAvailableAcademicYears, formatAcademicYear, deriveLabel, isGraduated } from '@/lib/academicYear';
 import { Pencil, Trash2, History, Download, CheckCircle2, X } from 'lucide-react';
 import { fetchAllPages } from '@/lib/supabasePagination';
+import CollapsibleAdminBox from './CollapsibleAdminBox';
 
 export default function AttendanceManager() {
   const [activeTab, setActiveTab] = useState<'bulk' | 'manual' | 'history'>('bulk');
@@ -816,15 +817,20 @@ export default function AttendanceManager() {
       )}
 
       {activeTab === 'bulk' ? (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
           <div className="space-y-4">
-            <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="p-2 bg-slate-900 dark:bg-slate-800 rounded-xl text-white">
-                  <Clipboard className="w-5 h-5" />
+            <CollapsibleAdminBox
+              storageKey="attendance_ingestion"
+              bodyClassName="p-6 sm:p-8"
+              title={
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-slate-900 dark:bg-slate-800 rounded-xl text-white">
+                    <Clipboard className="w-5 h-5" />
+                  </div>
+                  <h3 className="text-xl font-black text-slate-800 dark:text-white">NI Data Ingestion</h3>
                 </div>
-                <h3 className="text-xl font-black text-slate-800 dark:text-white">NI Data Ingestion</h3>
-              </div>
+              }
+            >
 
               <div className="grid grid-cols-2 gap-4 mb-6">
                 <div>
@@ -894,20 +900,23 @@ export default function AttendanceManager() {
                 {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Check className="w-5 h-5" />}
                 Analyze Text Content
               </button>
-            </div>
+            </CollapsibleAdminBox>
           </div>
 
           <div className="space-y-4">
-            <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm min-h-[400px] flex flex-col">
-              <div className="flex items-center justify-between mb-6">
+            <CollapsibleAdminBox
+              storageKey="attendance_matched"
+              bodyClassName="p-6 sm:p-8 min-h-[340px] flex flex-col"
+              title={
                 <div className="flex items-center gap-3">
                   <div className="p-2 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 rounded-xl">
                     <Users className="w-5 h-5" />
                   </div>
                   <h3 className="text-xl font-black text-slate-800 dark:text-white">Matched Credits ({parsedData.filter(p=>p.matched).length})</h3>
                 </div>
-                
-                {parsedData.some(p => p.matched) && (
+              }
+              headerRight={
+                parsedData.some(p => p.matched) ? (
                   <button
                     onClick={saveAttendance}
                     disabled={saving}
@@ -916,8 +925,9 @@ export default function AttendanceManager() {
                     {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                     Confirm Bulk Save
                   </button>
-                )}
-              </div>
+                ) : undefined
+              }
+            >
 
               <div className="flex-1 overflow-y-auto space-y-2 pr-2 scrollbar-hide">
                 {parsedData.length === 0 ? (
@@ -947,21 +957,25 @@ export default function AttendanceManager() {
                   ))
                 )}
               </div>
-            </div>
+            </CollapsibleAdminBox>
           </div>
         </div>
       ) : activeTab === 'manual' ? (
         /* Manual Point Award Form */
-        <div className="max-w-3xl mx-auto bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="p-2.5 bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 rounded-2xl">
-              <PlusCircle className="w-6 h-6" />
-            </div>
-            <div>
+        <CollapsibleAdminBox
+          storageKey="attendance_manual"
+          className="max-w-3xl mx-auto bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden"
+          bodyClassName="p-6 sm:p-8"
+          title={
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 rounded-xl">
+                <PlusCircle className="w-5 h-5" />
+              </div>
               <h3 className="text-xl font-black text-slate-800 dark:text-white">Manually Award Attendance Points</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Assign customized attendance credits to one, multiple, or all residents at once.</p>
             </div>
-          </div>
+          }
+          subtitle="Assign customized attendance credits to one, multiple, or all residents at once."
+        >
 
           {manualSuccessMsg && (
             <div className="mb-6 p-4 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 rounded-2xl flex items-center gap-3 font-bold text-sm">
@@ -1170,20 +1184,21 @@ export default function AttendanceManager() {
                 : 'Select Residents to Award Points'}
             </button>
           </form>
-        </div>
+        </CollapsibleAdminBox>
       ) : (
         /* History & Point Editor Tab */
-        <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
-            <div>
-              <h3 className="text-xl font-black text-slate-800 dark:text-white flex items-center gap-2">
-                <History className="w-5 h-5 text-purple-600 dark:text-purple-400" />
-                Attendance Log & Point Editor
-              </h3>
-              <p className="text-xs font-bold text-slate-400 dark:text-slate-500 mt-1">
-                View, adjust points, or remove individual attendance records
-              </p>
-            </div>
+        <CollapsibleAdminBox
+          storageKey="attendance_history"
+          bodyClassName="p-6 sm:p-8 space-y-6"
+          title={
+            <h3 className="text-xl font-black text-slate-800 dark:text-white flex items-center gap-2">
+              <History className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+              Attendance Log &amp; Point Editor
+            </h3>
+          }
+          subtitle="View, adjust points, or remove individual attendance records"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-end gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
 
             <div className="flex flex-wrap items-center gap-3">
               <div className="relative">
@@ -1340,7 +1355,7 @@ export default function AttendanceManager() {
               </div>
             );
           })()}
-        </div>
+        </CollapsibleAdminBox>
       )}
     </div>
   );

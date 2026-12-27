@@ -15,6 +15,7 @@ import { KNOWN_REPEAT_IDS } from './QuestionCard';
 import { formatIteId } from '@/lib/iteQuestionMap';
 import QuestionSearchModal from './QuestionSearchModal';
 import { parseQuestionStem } from '@/lib/questionStemParser';
+import CollapsibleAdminBox from './CollapsibleAdminBox';
 
 type SubTab = 'browse' | 'import';
 
@@ -264,7 +265,12 @@ function QuestionBrowser({ adminData, onRefresh }: { adminData: AdminData, onRef
   return (
     <div className="space-y-6">
       {/* Filters */}
-      <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm flex flex-col md:flex-row gap-4 items-center">
+      <CollapsibleAdminBox
+        storageKey="qbank_filters"
+        title="Filter Question Bank"
+        subtitle="Filter by ABFM category, ITE year, or search by ID"
+        bodyClassName="p-6 flex flex-col md:flex-row gap-4 items-center"
+      >
         <select 
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
@@ -289,13 +295,19 @@ function QuestionBrowser({ adminData, onRefresh }: { adminData: AdminData, onRef
           <Search className="w-4 h-4" />
           <span>Search Bank by ITE ID / App ID</span>
         </button>
-      </div>
+      </CollapsibleAdminBox>
 
-      <DataTable 
-        columns={columns} 
-        data={displayQuestions} 
-        globalSearchPlaceholder="Search question text, ITE ID (e.g. ITE2025Q15), or App ID..."
-      />
+      <CollapsibleAdminBox
+        storageKey="qbank_table"
+        title={`Questions (${displayQuestions.length})`}
+        subtitle="Click edit or view to inspect or update any question"
+      >
+        <DataTable 
+          columns={columns} 
+          data={displayQuestions} 
+          globalSearchPlaceholder="Search question text, ITE ID (e.g. ITE2025Q15), or App ID..."
+        />
+      </CollapsibleAdminBox>
 
       {/* Edit Modal */}
       {showEditModal && editingQuestion && (

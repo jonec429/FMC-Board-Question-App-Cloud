@@ -16,6 +16,7 @@ import QuizReview from './QuizReview';
 import AdminMetricModal, { MetricType } from './AdminMetricModal';
 import BoardReadinessTool from './BoardReadinessTool';
 import AdminBoardReadiness from './AdminBoardReadiness';
+import CollapsibleAdminBox from './CollapsibleAdminBox';
 import { RiskLevel, getRiskLevel, getDueBlocks, getOverdueBlocks, getComplianceRisk, getRiskReasons, computeTrend } from '@/lib/residentRisk';
 import { computeWeightedAccuracy, extractQuizCorrectAndTotal, computeCurriculumAttemptAccuracy } from '@/lib/quizMetrics';
 import { MIN_BLOCKS_FOR_READINESS, MIN_QUESTIONS_FOR_READINESS } from '@/lib/iteScoring';
@@ -992,93 +993,100 @@ export default function AdminPerformance({ user, profile, onNavigateTab }: Admin
 
 
       {/* Program Summary Cards - Rich & Interactive */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        {/* Card 1: Program Avg */}
-        <button
-          onClick={() => setExpandedMetric('program_avg')}
-          className="bg-white dark:bg-slate-900 p-3.5 sm:p-5 rounded-2xl sm:rounded-[28px] border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-blue-300 dark:hover:border-blue-700 hover:shadow-md cursor-pointer transition-all text-center flex flex-col items-center group relative overflow-hidden focus:outline-none focus:ring-2 focus:ring-blue-500/40"
-        >
-          <div className="w-9 h-9 sm:w-10 sm:h-10 bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 rounded-xl sm:rounded-2xl flex items-center justify-center mb-2 sm:mb-2.5 group-hover:scale-110 transition-transform">
-            <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5" />
-          </div>
-          <span className="text-2xl sm:text-3xl font-black text-slate-800 dark:text-white tracking-tight">{programAvg.toFixed(1)}%</span>
-          <span className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-0.5">Program Avg</span>
-          <div className="mt-1.5 sm:mt-2 text-[11px] font-bold text-slate-500 dark:text-slate-400 flex items-center justify-center gap-1.5 flex-wrap">
-            <span>Curriculum: <strong className="text-slate-700 dark:text-slate-200">{curriculumProgramAvg.toFixed(0)}%</strong></span>
-            {indepProgramAvg !== null && (
-              <>
-                <span className="opacity-40">·</span>
-                <span>Indep: <strong className="text-slate-700 dark:text-slate-200">{indepProgramAvg.toFixed(0)}%</strong></span>
-              </>
-            )}
-          </div>
-          <span className="mt-2 sm:mt-3 text-[10px] font-black text-blue-600 dark:text-blue-400 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
-            Detailed Breakdown →
-          </span>
-        </button>
+      <CollapsibleAdminBox
+        storageKey="perf_program_summary"
+        title="Program Summary"
+        subtitle="Click any metric card for a detailed breakdown"
+        bodyClassName="p-3 sm:p-4"
+      >
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {/* Card 1: Program Avg */}
+          <button
+            onClick={() => setExpandedMetric('program_avg')}
+            className="bg-white dark:bg-slate-900 p-3.5 sm:p-5 rounded-2xl sm:rounded-[28px] border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-blue-300 dark:hover:border-blue-700 hover:shadow-md cursor-pointer transition-all text-center flex flex-col items-center group relative overflow-hidden focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+          >
+            <div className="w-9 h-9 sm:w-10 sm:h-10 bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 rounded-xl sm:rounded-2xl flex items-center justify-center mb-2 sm:mb-2.5 group-hover:scale-110 transition-transform">
+              <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5" />
+            </div>
+            <span className="text-2xl sm:text-3xl font-black text-slate-800 dark:text-white tracking-tight">{programAvg.toFixed(1)}%</span>
+            <span className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-0.5">Program Avg</span>
+            <div className="mt-1.5 sm:mt-2 text-[11px] font-bold text-slate-500 dark:text-slate-400 flex items-center justify-center gap-1.5 flex-wrap">
+              <span>Curriculum: <strong className="text-slate-700 dark:text-slate-200">{curriculumProgramAvg.toFixed(0)}%</strong></span>
+              {indepProgramAvg !== null && (
+                <>
+                  <span className="opacity-40">·</span>
+                  <span>Indep: <strong className="text-slate-700 dark:text-slate-200">{indepProgramAvg.toFixed(0)}%</strong></span>
+                </>
+              )}
+            </div>
+            <span className="mt-2 sm:mt-3 text-[10px] font-black text-blue-600 dark:text-blue-400 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+              Detailed Breakdown →
+            </span>
+          </button>
 
-        {/* Card 2: Board Readiness */}
-        <button
-          onClick={() => setExpandedMetric('board_readiness')}
-          className="bg-white dark:bg-slate-900 p-3.5 sm:p-5 rounded-2xl sm:rounded-[28px] border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-emerald-300 dark:hover:border-emerald-700 hover:shadow-md cursor-pointer transition-all text-center flex flex-col items-center group relative overflow-hidden focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
-        >
-          <div className="w-9 h-9 sm:w-10 sm:h-10 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 rounded-xl sm:rounded-2xl flex items-center justify-center mb-2 sm:mb-2.5 group-hover:scale-110 transition-transform">
-            <Target className="w-4 h-4 sm:w-5 sm:h-5" />
-          </div>
-          <span className="text-2xl sm:text-3xl font-black text-slate-800 dark:text-white tracking-tight">
-            {readinessUnlocked.length > 0 ? `${boardReadiness}%` : '—'}
-          </span>
-          <span className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-0.5">Board Ready (&gt;65%)</span>
-          <div className="mt-1.5 sm:mt-2 text-[11px] font-bold text-slate-500 dark:text-slate-400 flex items-center justify-center gap-1.5 flex-wrap">
-            <span className="text-emerald-600 dark:text-emerald-400 font-black">{onTrackReadyCount} On Track</span>
-            <span className="opacity-40">·</span>
-            <span className="text-amber-600 dark:text-amber-400 font-bold">{borderlineReadyCount} Borderline</span>
-          </div>
-          <span className="mt-2 sm:mt-3 text-[10px] font-black text-emerald-600 dark:text-emerald-400 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
-            Readiness &amp; Benchmarks →
-          </span>
-        </button>
+          {/* Card 2: Board Readiness */}
+          <button
+            onClick={() => setExpandedMetric('board_readiness')}
+            className="bg-white dark:bg-slate-900 p-3.5 sm:p-5 rounded-2xl sm:rounded-[28px] border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-emerald-300 dark:hover:border-emerald-700 hover:shadow-md cursor-pointer transition-all text-center flex flex-col items-center group relative overflow-hidden focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+          >
+            <div className="w-9 h-9 sm:w-10 sm:h-10 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 rounded-xl sm:rounded-2xl flex items-center justify-center mb-2 sm:mb-2.5 group-hover:scale-110 transition-transform">
+              <Target className="w-4 h-4 sm:w-5 sm:h-5" />
+            </div>
+            <span className="text-2xl sm:text-3xl font-black text-slate-800 dark:text-white tracking-tight">
+              {readinessUnlocked.length > 0 ? `${boardReadiness}%` : '—'}
+            </span>
+            <span className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-0.5">Board Ready (&gt;65%)</span>
+            <div className="mt-1.5 sm:mt-2 text-[11px] font-bold text-slate-500 dark:text-slate-400 flex items-center justify-center gap-1.5 flex-wrap">
+              <span className="text-emerald-600 dark:text-emerald-400 font-black">{onTrackReadyCount} On Track</span>
+              <span className="opacity-40">·</span>
+              <span className="text-amber-600 dark:text-amber-400 font-bold">{borderlineReadyCount} Borderline</span>
+            </div>
+            <span className="mt-2 sm:mt-3 text-[10px] font-black text-emerald-600 dark:text-emerald-400 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+              Readiness &amp; Benchmarks →
+            </span>
+          </button>
 
-        {/* Card 3: At Risk */}
-        <button
-          onClick={() => setExpandedMetric('at_risk')}
-          className="bg-white dark:bg-slate-900 p-3.5 sm:p-5 rounded-2xl sm:rounded-[28px] border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-red-300 dark:hover:border-red-700 hover:shadow-md cursor-pointer transition-all text-center flex flex-col items-center group relative overflow-hidden focus:outline-none focus:ring-2 focus:ring-red-500/40"
-        >
-          <div className="w-9 h-9 sm:w-10 sm:h-10 bg-red-50 dark:bg-red-950/50 text-red-500 dark:text-red-400 rounded-xl sm:rounded-2xl flex items-center justify-center mb-2 sm:mb-2.5 group-hover:scale-110 transition-transform">
-            <BarChartIcon className="w-4 h-4 sm:w-5 sm:h-5" />
-          </div>
-          <span className="text-2xl sm:text-3xl font-black text-slate-800 dark:text-white tracking-tight">{redFlagged.length}</span>
-          <span className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-0.5">High Risk Flagged</span>
-          <div className="mt-1.5 sm:mt-2 text-[11px] font-bold text-slate-500 dark:text-slate-400 flex items-center justify-center gap-1.5 flex-wrap">
-            <span className="text-red-600 dark:text-red-400 font-black">{redFlagged.length} Red</span>
-            <span className="opacity-40">·</span>
-            <span className="text-amber-600 dark:text-amber-400 font-bold">{yellowFlagged.length} Yellow</span>
-          </div>
-          <span className="mt-2 sm:mt-3 text-[10px] font-black text-red-600 dark:text-red-400 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
-            Intervention Roster →
-          </span>
-        </button>
+          {/* Card 3: At Risk */}
+          <button
+            onClick={() => setExpandedMetric('at_risk')}
+            className="bg-white dark:bg-slate-900 p-3.5 sm:p-5 rounded-2xl sm:rounded-[28px] border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-red-300 dark:hover:border-red-700 hover:shadow-md cursor-pointer transition-all text-center flex flex-col items-center group relative overflow-hidden focus:outline-none focus:ring-2 focus:ring-red-500/40"
+          >
+            <div className="w-9 h-9 sm:w-10 sm:h-10 bg-red-50 dark:bg-red-950/50 text-red-500 dark:text-red-400 rounded-xl sm:rounded-2xl flex items-center justify-center mb-2 sm:mb-2.5 group-hover:scale-110 transition-transform">
+              <BarChartIcon className="w-4 h-4 sm:w-5 sm:h-5" />
+            </div>
+            <span className="text-2xl sm:text-3xl font-black text-slate-800 dark:text-white tracking-tight">{redFlagged.length}</span>
+            <span className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-0.5">High Risk Flagged</span>
+            <div className="mt-1.5 sm:mt-2 text-[11px] font-bold text-slate-500 dark:text-slate-400 flex items-center justify-center gap-1.5 flex-wrap">
+              <span className="text-red-600 dark:text-red-400 font-black">{redFlagged.length} Red</span>
+              <span className="opacity-40">·</span>
+              <span className="text-amber-600 dark:text-amber-400 font-bold">{yellowFlagged.length} Yellow</span>
+            </div>
+            <span className="mt-2 sm:mt-3 text-[10px] font-black text-red-600 dark:text-red-400 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+              Intervention Roster →
+            </span>
+          </button>
 
-        {/* Card 4: Total Users */}
-        <button
-          onClick={() => setExpandedMetric('total_users')}
-          className="bg-white dark:bg-slate-900 p-3.5 sm:p-5 rounded-2xl sm:rounded-[28px] border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-purple-300 dark:hover:border-purple-700 hover:shadow-md cursor-pointer transition-all text-center flex flex-col items-center group relative overflow-hidden focus:outline-none focus:ring-2 focus:ring-purple-500/40"
-        >
-          <div className="w-9 h-9 sm:w-10 sm:h-10 bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 rounded-xl sm:rounded-2xl flex items-center justify-center mb-2 sm:mb-2.5 group-hover:scale-110 transition-transform">
-            <Users className="w-4 h-4 sm:w-5 sm:h-5" />
-          </div>
-          <span className="text-2xl sm:text-3xl font-black text-slate-800 dark:text-white tracking-tight">{residentStats.length}</span>
-          <span className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-0.5">Total Residents</span>
-          <div className="mt-1.5 sm:mt-2 text-[11px] font-bold text-slate-500 dark:text-slate-400 flex items-center justify-center gap-1.5 flex-wrap">
-            <span><strong className="text-slate-700 dark:text-slate-200">{activeQuizTakers}</strong> Active</span>
-            <span className="opacity-40">·</span>
-            <span><strong className="text-slate-700 dark:text-slate-200">{totalAttemptsSum}</strong> Quizzes</span>
-          </div>
-          <span className="mt-2 sm:mt-3 text-[10px] font-black text-purple-600 dark:text-purple-400 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
-            Cohort Breakdown →
-          </span>
-        </button>
-      </div>
+          {/* Card 4: Total Users */}
+          <button
+            onClick={() => setExpandedMetric('total_users')}
+            className="bg-white dark:bg-slate-900 p-3.5 sm:p-5 rounded-2xl sm:rounded-[28px] border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-purple-300 dark:hover:border-purple-700 hover:shadow-md cursor-pointer transition-all text-center flex flex-col items-center group relative overflow-hidden focus:outline-none focus:ring-2 focus:ring-purple-500/40"
+          >
+            <div className="w-9 h-9 sm:w-10 sm:h-10 bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 rounded-xl sm:rounded-2xl flex items-center justify-center mb-2 sm:mb-2.5 group-hover:scale-110 transition-transform">
+              <Users className="w-4 h-4 sm:w-5 sm:h-5" />
+            </div>
+            <span className="text-2xl sm:text-3xl font-black text-slate-800 dark:text-white tracking-tight">{residentStats.length}</span>
+            <span className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-0.5">Total Residents</span>
+            <div className="mt-1.5 sm:mt-2 text-[11px] font-bold text-slate-500 dark:text-slate-400 flex items-center justify-center gap-1.5 flex-wrap">
+              <span><strong className="text-slate-700 dark:text-slate-200">{activeQuizTakers}</strong> Active</span>
+              <span className="opacity-40">·</span>
+              <span><strong className="text-slate-700 dark:text-slate-200">{totalAttemptsSum}</strong> Quizzes</span>
+            </div>
+            <span className="mt-2 sm:mt-3 text-[10px] font-black text-purple-600 dark:text-purple-400 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+              Cohort Breakdown →
+            </span>
+          </button>
+        </div>
+      </CollapsibleAdminBox>
 
       {/* Sub Tabs — faculty see a "My Advisees" tab unique to their account */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
@@ -1141,14 +1149,18 @@ export default function AdminPerformance({ user, profile, onNavigateTab }: Admin
 
       {/* My Advisees Tab (faculty-focused view) */}
       {activeSubTab === 'my_advisees' && (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-[32px] border border-emerald-100 dark:border-emerald-950/50 shadow-sm overflow-hidden transition-colors">
-          <div className="p-4 sm:p-6 border-b border-emerald-50 dark:border-emerald-950/50 bg-emerald-50/40 dark:bg-emerald-950/30 flex items-center justify-between gap-3">
-            <div>
-              <h3 className="font-black text-emerald-700 dark:text-emerald-400">My Advisees</h3>
-              <p className="text-xs font-bold text-emerald-600/70 dark:text-emerald-400/70 mt-0.5">
-                Residents assigned to {formatDisplayName(facultyName || '')} — click any row to view block history
-              </p>
-            </div>
+        <CollapsibleAdminBox
+          storageKey="perf_my_advisees"
+          className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-[32px] border border-emerald-100 dark:border-emerald-950/50 shadow-sm overflow-hidden transition-colors"
+          headerClassName="p-4 sm:p-6 bg-emerald-50/40 dark:bg-emerald-950/30"
+          chevronClassName="text-emerald-600 dark:text-emerald-400"
+          title={<h3 className="font-black text-emerald-700 dark:text-emerald-400">My Advisees</h3>}
+          subtitle={
+            <p className="text-xs font-bold text-emerald-600/70 dark:text-emerald-400/70 mt-0.5">
+              Residents assigned to {formatDisplayName(facultyName || '')} — click any row to view block history
+            </p>
+          }
+          headerRight={
             <div className="flex items-center gap-4 sm:gap-6 shrink-0">
               {myAdvisees.length > 0 && (
                 <button 
@@ -1188,7 +1200,8 @@ export default function AdminPerformance({ user, profile, onNavigateTab }: Admin
                 <div className="text-[10px] font-black text-emerald-600/70 dark:text-emerald-400/70 uppercase tracking-widest">Advisees</div>
               </div>
             </div>
-          </div>
+          }
+        >
           {myAdvisees.length > 0 ? (
             <div className="p-2.5 sm:p-4"><ResidentTable residents={myAdvisees} /></div>
           ) : (
@@ -1200,151 +1213,154 @@ export default function AdminPerformance({ user, profile, onNavigateTab }: Admin
               </p>
             </div>
           )}
-        </div>
+        </CollapsibleAdminBox>
       )}
 
       {/* Overview Tab */}
       {activeSubTab === 'overview' && (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-[32px] border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden transition-colors">
-          <div className="p-4 sm:p-6 border-b border-slate-50 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/60 space-y-3 sm:space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
-              <div>
-                <h3 className="font-black text-slate-800 dark:text-white">All Residents</h3>
-                <p className="text-xs font-bold text-slate-400 dark:text-slate-500 mt-0.5">Click a resident to view their block history</p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                <button 
-                  onClick={() => setShowCccModal(true)}
-                  className="px-3.5 py-2 bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 dark:hover:bg-blue-900/60 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 font-bold rounded-xl transition-all flex items-center gap-1.5 text-xs sm:text-sm shadow-sm"
-                  title="Generate customized Clinical Competency Committee (CCC) report or printable dossiers"
-                >
-                  <FileText className="w-4 h-4 text-blue-600 dark:text-blue-400" /> Generate CCC Report
-                </button>
-                <button 
-                  onClick={exportOverviewToCSV}
-                  className="px-3.5 py-2 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold rounded-xl transition-all flex items-center gap-1.5 text-xs sm:text-sm shadow-sm"
-                  title="Download full resident performance table as CSV"
-                >
-                  <Download className="w-4 h-4 text-slate-500 dark:text-slate-400" /> Export CSV
-                </button>
-                <button 
-                  onClick={() => {
-                    // Group all residents by advisor
-                    const groups: Record<string, ResidentStat[]> = {};
-                    residentStats.forEach(r => {
-                      const adv = r.advisor || 'Unassigned';
-                      if (!groups[adv]) groups[adv] = [];
-                      groups[adv].push(r);
+        <CollapsibleAdminBox
+          storageKey="perf_all_residents"
+          title={<h3 className="font-black text-slate-800 dark:text-white">All Residents</h3>}
+          subtitle="Click a resident to view their block history"
+          headerRight={
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+              <button 
+                onClick={() => setShowCccModal(true)}
+                className="px-3.5 py-2 bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 dark:hover:bg-blue-900/60 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 font-bold rounded-xl transition-all flex items-center gap-1.5 text-xs sm:text-sm shadow-sm"
+                title="Generate customized Clinical Competency Committee (CCC) report or printable dossiers"
+              >
+                <FileText className="w-4 h-4 text-blue-600 dark:text-blue-400" /> Generate CCC Report
+              </button>
+              <button 
+                onClick={exportOverviewToCSV}
+                className="px-3.5 py-2 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold rounded-xl transition-all flex items-center gap-1.5 text-xs sm:text-sm shadow-sm"
+                title="Download full resident performance table as CSV"
+              >
+                <Download className="w-4 h-4 text-slate-500 dark:text-slate-400" /> Export CSV
+              </button>
+              <button 
+                onClick={() => {
+                  // Group all residents by advisor
+                  const groups: Record<string, ResidentStat[]> = {};
+                  residentStats.forEach(r => {
+                    const adv = r.advisor || 'Unassigned';
+                    if (!groups[adv]) groups[adv] = [];
+                    groups[adv].push(r);
+                  });
+                  
+                  let bodyStr = "Hello Faculty,\r\n\r\nHere is a summary of resident performance in the FMC Board Review App for your advisees. Please log in to the Faculty Console for a full breakdown.\r\n\r\n";
+                  Object.entries(groups).sort(([a], [b]) => a.localeCompare(b)).forEach(([adv, resList]) => {
+                    bodyStr += `\r\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\r\n👨‍⚕️ ADVISOR: ${adv}\r\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\r\n`;
+                    resList.forEach(r => {
+                      const isAtRisk = r.academicRisk === 'red' || r.complianceRisk === 'red';
+                      const isAttention = r.academicRisk === 'yellow' || r.complianceRisk === 'yellow' || r.declining;
+                      
+                      const status = isAtRisk ? '🚨 AT RISK' : isAttention ? '⚠️ NEEDS ATTENTION' : '✅ ON TRACK';
+                      
+                      bodyStr += `\r\n👤 ${r.name} (${r.label})\r\n`;
+                      bodyStr += `   Status: ${status}\r\n`;
+                      bodyStr += `   Scores: ${r.overallAvg.toFixed(1)}% Avg (${r.totalAttempts} total attempts)\r\n`;
+                      bodyStr += `   Compliance: ${r.blocksCompleted} blocks completed (${r.onTimePct.toFixed(0)}% on time)\r\n`;
+                      if (r.riskReasons.length > 0) {
+                        bodyStr += `   Flags: ${r.riskReasons.join(' | ')}\r\n`;
+                      }
                     });
-                    
-                    let bodyStr = "Hello Faculty,\r\n\r\nHere is a summary of resident performance in the FMC Board Review App for your advisees. Please log in to the Faculty Console for a full breakdown.\r\n\r\n";
-                    Object.entries(groups).sort(([a], [b]) => a.localeCompare(b)).forEach(([adv, resList]) => {
-                      bodyStr += `\r\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\r\n👨‍⚕️ ADVISOR: ${adv}\r\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\r\n`;
-                      resList.forEach(r => {
-                        const isAtRisk = r.academicRisk === 'red' || r.complianceRisk === 'red';
-                        const isAttention = r.academicRisk === 'yellow' || r.complianceRisk === 'yellow' || r.declining;
-                        
-                        const status = isAtRisk ? '🚨 AT RISK' : isAttention ? '⚠️ NEEDS ATTENTION' : '✅ ON TRACK';
-                        
-                        bodyStr += `\r\n👤 ${r.name} (${r.label})\r\n`;
-                        bodyStr += `   Status: ${status}\r\n`;
-                        bodyStr += `   Scores: ${r.overallAvg.toFixed(1)}% Avg (${r.totalAttempts} total attempts)\r\n`;
-                        bodyStr += `   Compliance: ${r.blocksCompleted} blocks completed (${r.onTimePct.toFixed(0)}% on time)\r\n`;
-                        if (r.riskReasons.length > 0) {
-                          bodyStr += `   Flags: ${r.riskReasons.join(' | ')}\r\n`;
-                        }
-                      });
-                    });
-                    
-                    const appUrl = window.location.origin + '/?admin=performance';
-                    bodyStr += `\r\n\r\nView Full Dashboard & Deep Dive Here:\r\n${appUrl}\r\n\r\nThank you for supporting our residents!`;
-                    
-                    const facultyEmails = (adminData?.roster || [])
-                      .filter((r: import('@/lib/types').RosterEntry) => {
-                        const role = (r.role || '').toLowerCase();
-                        const pgy = (r.pgy || '').toLowerCase();
-                        const track = (r.track || '').toLowerCase();
-                        return role === 'faculty' || pgy === 'faculty' || track === 'faculty';
-                      })
-                      .map((r: import('@/lib/types').RosterEntry) => r.email)
-                      .filter(Boolean);
+                  });
+                  
+                  const appUrl = window.location.origin + '/?admin=performance';
+                  bodyStr += `\r\n\r\nView Full Dashboard & Deep Dive Here:\r\n${appUrl}\r\n\r\nThank you for supporting our residents!`;
+                  
+                  const facultyEmails = (adminData?.roster || [])
+                    .filter((r: import('@/lib/types').RosterEntry) => {
+                      const role = (r.role || '').toLowerCase();
+                      const pgy = (r.pgy || '').toLowerCase();
+                      const track = (r.track || '').toLowerCase();
+                      return role === 'faculty' || pgy === 'faculty' || track === 'faculty';
+                    })
+                    .map((r: import('@/lib/types').RosterEntry) => r.email)
+                    .filter(Boolean);
 
-                    openEmailCompose({
-                      bcc: facultyEmails,
-                      subject: "FMC Board Review App: Program-Wide Performance Update",
-                      body: bodyStr,
-                    });
-                  }}
-                  className="px-3.5 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold rounded-xl transition-colors flex items-center gap-1.5 text-xs sm:text-sm"
-                >
-                  <Mail className="w-4 h-4" /> Email Advisors
-                </button>
-              </div>
+                  openEmailCompose({
+                    bcc: facultyEmails,
+                    subject: "FMC Board Review App: Program-Wide Performance Update",
+                    body: bodyStr,
+                  });
+                }}
+                className="px-3.5 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold rounded-xl transition-colors flex items-center gap-1.5 text-xs sm:text-sm"
+              >
+                <Mail className="w-4 h-4" /> Email Advisors
+              </button>
+            </div>
+          }
+        >
+          {/* Overview Filter Bar */}
+          <div className="px-4 sm:px-6 pt-3 sm:pt-4 pb-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div className="relative flex-1 max-w-sm">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500" />
+              <input
+                type="text"
+                value={overviewSearch}
+                onChange={(e) => setOverviewSearch(e.target.value)}
+                placeholder="Search resident or advisor..."
+                className="w-full pl-9 pr-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-colors"
+              />
             </div>
 
-            {/* Overview Filter Bar */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1 sm:pt-2">
-              <div className="relative flex-1 max-w-sm">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500" />
-                <input
-                  type="text"
-                  value={overviewSearch}
-                  onChange={(e) => setOverviewSearch(e.target.value)}
-                  placeholder="Search resident or advisor..."
-                  className="w-full pl-9 pr-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-colors"
-                />
-              </div>
-
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-                {(() => {
-                  const ay = selectedYear === 0 ? getCurrentAcademicYear() : selectedYear;
-                  const buttons: { id: 'ALL' | 'PGY-1' | 'PGY-2' | 'PGY-3' | 'FACULTY'; label: string }[] = [
-                    { id: 'ALL', label: `All Residents (${residentStats.length})` },
-                    { id: 'PGY-1', label: `PGY-1 (Class of ${ay + 2})` },
-                    { id: 'PGY-2', label: `PGY-2 (Class of ${ay + 1})` },
-                    { id: 'PGY-3', label: `PGY-3 (Class of ${ay})` },
-                    { id: 'FACULTY', label: `Faculty (${facultyStats.length})` },
-                  ];
-                  return buttons.map(item => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setOverviewPgyFilter(item.id)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-                        overviewPgyFilter === item.id
-                          ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-200 dark:shadow-none'
-                          : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
-                      }`}
-                    >
-                      {item.label}
-                    </button>
-                  ));
-                })()}
-              </div>
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+              {(() => {
+                const ay = selectedYear === 0 ? getCurrentAcademicYear() : selectedYear;
+                const buttons: { id: 'ALL' | 'PGY-1' | 'PGY-2' | 'PGY-3' | 'FACULTY'; label: string }[] = [
+                  { id: 'ALL', label: `All Residents (${residentStats.length})` },
+                  { id: 'PGY-1', label: `PGY-1 (Class of ${ay + 2})` },
+                  { id: 'PGY-2', label: `PGY-2 (Class of ${ay + 1})` },
+                  { id: 'PGY-3', label: `PGY-3 (Class of ${ay})` },
+                  { id: 'FACULTY', label: `Faculty (${facultyStats.length})` },
+                ];
+                return buttons.map(item => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setOverviewPgyFilter(item.id)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+                      overviewPgyFilter === item.id
+                        ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-200 dark:shadow-none'
+                        : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ));
+              })()}
             </div>
           </div>
           <div className="p-2.5 sm:p-4"><ResidentTable residents={overviewFilteredResidents} hidePagination={true} /></div>
-        </div>
+        </CollapsibleAdminBox>
       )}
 
       {/* Action Needed Tab */}
       {activeSubTab === 'at_risk' && (
         <div className="space-y-4 sm:space-y-6">
           {redFlagged.length > 0 && (
-            <div className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-[32px] border border-red-100 dark:border-red-950/50 shadow-sm overflow-hidden transition-colors">
-              <div className="p-4 sm:p-6 border-b border-red-50 dark:border-red-950/50 bg-red-50/40 dark:bg-red-950/30">
-                <h3 className="font-black text-sm sm:text-base text-red-700 dark:text-red-400">🔴 At Risk — Avg &lt;60%, low on-time, or 2+ blocks overdue</h3>
-              </div>
+            <CollapsibleAdminBox
+              storageKey="perf_at_risk"
+              className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-[32px] border border-red-100 dark:border-red-950/50 shadow-sm overflow-hidden transition-colors"
+              headerClassName="p-4 sm:p-6 bg-red-50/40 dark:bg-red-950/30"
+              chevronClassName="text-red-600 dark:text-red-400"
+              title={<h3 className="font-black text-sm sm:text-base text-red-700 dark:text-red-400">🔴 At Risk — Avg &lt;60%, low on-time, or 2+ blocks overdue ({redFlagged.length})</h3>}
+            >
               <div className="p-2.5 sm:p-4"><ResidentTable residents={redFlagged} /></div>
-            </div>
+            </CollapsibleAdminBox>
           )}
           {yellowFlagged.length > 0 && (
-            <div className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-[32px] border border-amber-100 dark:border-amber-950/50 shadow-sm overflow-hidden transition-colors">
-              <div className="p-4 sm:p-6 border-b border-amber-50 dark:border-amber-950/50 bg-amber-50/40 dark:bg-amber-950/30">
-                <h3 className="font-black text-sm sm:text-base text-amber-700 dark:text-amber-400">🟡 Needs Attention — Avg ≤65%, on-time below 75%, a block overdue, or recent scores sliding</h3>
-              </div>
+            <CollapsibleAdminBox
+              storageKey="perf_needs_attention"
+              className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-[32px] border border-amber-100 dark:border-amber-950/50 shadow-sm overflow-hidden transition-colors"
+              headerClassName="p-4 sm:p-6 bg-amber-50/40 dark:bg-amber-950/30"
+              chevronClassName="text-amber-600 dark:text-amber-400"
+              title={<h3 className="font-black text-sm sm:text-base text-amber-700 dark:text-amber-400">🟡 Needs Attention — Avg ≤65%, on-time below 75%, a block overdue, or recent scores sliding ({yellowFlagged.length})</h3>}
+            >
               <div className="p-2.5 sm:p-4"><ResidentTable residents={yellowFlagged} /></div>
-            </div>
+            </CollapsibleAdminBox>
           )}
           {redFlagged.length === 0 && yellowFlagged.length === 0 && (
             <div className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-[32px] border border-emerald-100 dark:border-emerald-950/50 p-10 sm:p-16 text-center transition-colors">
@@ -1477,106 +1493,113 @@ export default function AdminPerformance({ user, profile, onNavigateTab }: Admin
         };
 
         return (
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden mt-6 transition-colors">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-slate-50 dark:bg-slate-950/60 border-b border-slate-100 dark:border-slate-800 uppercase tracking-widest text-[10px] font-black text-slate-400 dark:text-slate-500 transition-colors select-none">
-                  <th onClick={() => handleSort('title')} className="px-6 py-4 cursor-pointer hover:text-slate-700 dark:hover:text-slate-300 group/col transition-colors">
-                    <div className="flex items-center gap-1">
-                      <span>Block Title</span>
-                      {renderSortIcon('title')}
-                    </div>
-                  </th>
-                  <th onClick={() => handleSort('assigned')} className="px-4 py-4 text-center cursor-pointer hover:text-slate-700 dark:hover:text-slate-300 group/col transition-colors">
-                    <div className="flex items-center justify-center gap-1">
-                      <span>Assigned</span>
-                      {renderSortIcon('assigned')}
-                    </div>
-                  </th>
-                  <th onClick={() => handleSort('completed')} className="px-4 py-4 text-center cursor-pointer hover:text-slate-700 dark:hover:text-slate-300 group/col transition-colors">
-                    <div className="flex items-center justify-center gap-1">
-                      <span>Completed</span>
-                      {renderSortIcon('completed')}
-                    </div>
-                  </th>
-                  <th onClick={() => handleSort('points')} className="px-4 py-4 text-center cursor-pointer hover:text-slate-700 dark:hover:text-slate-300 group/col transition-colors">
-                    <div className="flex items-center justify-center gap-1">
-                      <span className={blockSortKey === 'points' ? 'text-indigo-600 dark:text-indigo-400 font-black' : ''}>Academic Points</span>
-                      {renderSortIcon('points')}
-                    </div>
-                  </th>
-                  <th onClick={() => handleSort('avgScore')} className="px-4 py-4 text-center cursor-pointer hover:text-slate-700 dark:hover:text-slate-300 group/col transition-colors">
-                    <div className="flex items-center justify-center gap-1">
-                      <span>Avg Score</span>
-                      {renderSortIcon('avgScore')}
-                    </div>
-                  </th>
-                  <th onClick={() => handleSort('onTime')} className="px-4 py-4 text-center cursor-pointer hover:text-slate-700 dark:hover:text-slate-300 group/col transition-colors">
-                    <div className="flex items-center justify-center gap-1">
-                      <span>On-Time %</span>
-                      {renderSortIcon('onTime')}
-                    </div>
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
-                {blockRows.map(({ block, assignedCount, completedCount, quizPoints, attendancePoints, totalAcademicPoints, avgScore, onTimePct }) => (
-                  <tr 
-                    key={block.id} 
-                    onClick={() => {
-                      setSelectedBlockDrilldown(block);
-                      setBlockDrilldownSearch('');
-                      setBlockDrilldownCohort('residents');
-                      setSelectedQuiz(null);
-                    }}
-                    className="hover:bg-indigo-50/40 dark:hover:bg-indigo-950/20 cursor-pointer transition-colors group"
-                    title="Click to view resident completion drilldown"
-                  >
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-2">
-                        <div className="font-bold text-slate-800 dark:text-slate-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">{block.title}</div>
-                        <ChevronRight className="w-4 h-4 text-slate-300 dark:text-slate-600 group-hover:text-indigo-500 opacity-0 group-hover:opacity-100 transition-all shrink-0" />
+          <CollapsibleAdminBox
+            storageKey="perf_by_block"
+            title={<h3 className="font-black text-slate-800 dark:text-white">Performance by Block</h3>}
+            subtitle={`${blockRows.length} block${blockRows.length === 1 ? '' : 's'} — click any block to view resident completion drilldown`}
+            className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden mt-6 transition-colors"
+          >
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-slate-50 dark:bg-slate-950/60 border-b border-slate-100 dark:border-slate-800 uppercase tracking-widest text-[10px] font-black text-slate-400 dark:text-slate-500 transition-colors select-none">
+                    <th onClick={() => handleSort('title')} className="px-6 py-4 cursor-pointer hover:text-slate-700 dark:hover:text-slate-300 group/col transition-colors">
+                      <div className="flex items-center gap-1">
+                        <span>Block Title</span>
+                        {renderSortIcon('title')}
                       </div>
-                      <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">{block.question_count || 40} questions</div>
-                    </td>
-                    <td className="px-4 py-4 text-center font-bold text-slate-600 dark:text-slate-300">
-                      {assignedCount}
-                    </td>
-                    <td className="px-4 py-4 text-center font-bold text-slate-600 dark:text-slate-300">
-                      {completedCount}
-                    </td>
-                    <td 
-                      className="px-4 py-4 text-center font-black text-indigo-600 dark:text-indigo-400 text-sm"
-                      title={attendancePoints > 0 ? `${quizPoints} quiz pts + ${attendancePoints} attendance pts` : `${totalAcademicPoints} quiz points`}
+                    </th>
+                    <th onClick={() => handleSort('assigned')} className="px-4 py-4 text-center cursor-pointer hover:text-slate-700 dark:hover:text-slate-300 group/col transition-colors">
+                      <div className="flex items-center justify-center gap-1">
+                        <span>Assigned</span>
+                        {renderSortIcon('assigned')}
+                      </div>
+                    </th>
+                    <th onClick={() => handleSort('completed')} className="px-4 py-4 text-center cursor-pointer hover:text-slate-700 dark:hover:text-slate-300 group/col transition-colors">
+                      <div className="flex items-center justify-center gap-1">
+                        <span>Completed</span>
+                        {renderSortIcon('completed')}
+                      </div>
+                    </th>
+                    <th onClick={() => handleSort('points')} className="px-4 py-4 text-center cursor-pointer hover:text-slate-700 dark:hover:text-slate-300 group/col transition-colors">
+                      <div className="flex items-center justify-center gap-1">
+                        <span className={blockSortKey === 'points' ? 'text-indigo-600 dark:text-indigo-400 font-black' : ''}>Academic Points</span>
+                        {renderSortIcon('points')}
+                      </div>
+                    </th>
+                    <th onClick={() => handleSort('avgScore')} className="px-4 py-4 text-center cursor-pointer hover:text-slate-700 dark:hover:text-slate-300 group/col transition-colors">
+                      <div className="flex items-center justify-center gap-1">
+                        <span>Avg Score</span>
+                        {renderSortIcon('avgScore')}
+                      </div>
+                    </th>
+                    <th onClick={() => handleSort('onTime')} className="px-4 py-4 text-center cursor-pointer hover:text-slate-700 dark:hover:text-slate-300 group/col transition-colors">
+                      <div className="flex items-center justify-center gap-1">
+                        <span>On-Time %</span>
+                        {renderSortIcon('onTime')}
+                      </div>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+                  {blockRows.map(({ block, assignedCount, completedCount, quizPoints, attendancePoints, totalAcademicPoints, avgScore, onTimePct }) => (
+                    <tr 
+                      key={block.id} 
+                      onClick={() => {
+                        setSelectedBlockDrilldown(block);
+                        setBlockDrilldownSearch('');
+                        setBlockDrilldownCohort('residents');
+                        setSelectedQuiz(null);
+                      }}
+                      className="hover:bg-indigo-50/40 dark:hover:bg-indigo-950/20 cursor-pointer transition-colors group"
+                      title="Click to view resident completion drilldown"
                     >
-                      {totalAcademicPoints}
-                    </td>
-                    <td className="px-4 py-4 text-center">
-                      {completedCount > 0 ? (
-                        <span className="text-sm font-black text-slate-600 dark:text-slate-300">
-                          {avgScore.toFixed(1)}%
-                        </span>
-                      ) : <span className="text-slate-300 dark:text-slate-600 font-bold">—</span>}
-                    </td>
-                    <td className="px-4 py-4 text-center">
-                      {completedCount > 0 ? (
-                        <span className={`text-sm font-bold ${onTimePct > 65 ? 'text-emerald-600 dark:text-emerald-400' : onTimePct > 50 ? 'text-amber-600 dark:text-amber-400' : 'text-red-600 dark:text-red-400'}`}>
-                          {onTimePct.toFixed(0)}%
-                        </span>
-                      ) : <span className="text-slate-300 dark:text-slate-600 font-bold">—</span>}
-                    </td>
-                  </tr>
-                ))}
-                {blockRows.length === 0 && (
-                  <tr>
-                    <td colSpan={6} className="px-6 py-8 text-center text-slate-500 dark:text-slate-400 font-bold">
-                      No blocks scheduled for this academic year.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+                      <td className="px-6 py-4">
+                        <div className="flex items-center gap-2">
+                          <div className="font-bold text-slate-800 dark:text-slate-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">{block.title}</div>
+                          <ChevronRight className="w-4 h-4 text-slate-300 dark:text-slate-600 group-hover:text-indigo-500 opacity-0 group-hover:opacity-100 transition-all shrink-0" />
+                        </div>
+                        <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">{block.question_count || 40} questions</div>
+                      </td>
+                      <td className="px-4 py-4 text-center font-bold text-slate-600 dark:text-slate-300">
+                        {assignedCount}
+                      </td>
+                      <td className="px-4 py-4 text-center font-bold text-slate-600 dark:text-slate-300">
+                        {completedCount}
+                      </td>
+                      <td 
+                        className="px-4 py-4 text-center font-black text-indigo-600 dark:text-indigo-400 text-sm"
+                        title={attendancePoints > 0 ? `${quizPoints} quiz pts + ${attendancePoints} attendance pts` : `${totalAcademicPoints} quiz points`}
+                      >
+                        {totalAcademicPoints}
+                      </td>
+                      <td className="px-4 py-4 text-center">
+                        {completedCount > 0 ? (
+                          <span className="text-sm font-black text-slate-600 dark:text-slate-300">
+                            {avgScore.toFixed(1)}%
+                          </span>
+                        ) : <span className="text-slate-300 dark:text-slate-600 font-bold">—</span>}
+                      </td>
+                      <td className="px-4 py-4 text-center">
+                        {completedCount > 0 ? (
+                          <span className={`text-sm font-bold ${onTimePct > 65 ? 'text-emerald-600 dark:text-emerald-400' : onTimePct > 50 ? 'text-amber-600 dark:text-amber-400' : 'text-red-600 dark:text-red-400'}`}>
+                            {onTimePct.toFixed(0)}%
+                          </span>
+                        ) : <span className="text-slate-300 dark:text-slate-600 font-bold">—</span>}
+                      </td>
+                    </tr>
+                  ))}
+                  {blockRows.length === 0 && (
+                    <tr>
+                      <td colSpan={6} className="px-6 py-8 text-center text-slate-500 dark:text-slate-400 font-bold">
+                        No blocks scheduled for this academic year.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </CollapsibleAdminBox>
         );
       })()}
 
@@ -1586,11 +1609,15 @@ export default function AdminPerformance({ user, profile, onNavigateTab }: Admin
             const groupAvg = residents.filter(r => r.totalAttempts > 0).reduce((a, r) => a + r.overallAvg, 0) / (residents.filter(r => r.totalAttempts > 0).length || 1);
             const groupPts = residents.reduce((a, r) => a + r.totalPoints, 0);
             return (
-              <div key={pgy} className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-[32px] border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden transition-colors">
-                <div className="p-4 sm:p-6 border-b border-slate-50 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/60 flex items-center justify-between">
+              <CollapsibleAdminBox
+                key={pgy}
+                storageKey={`perf_pgy_${pgy}`}
+                title={
                   <h3 className="font-black text-slate-800 dark:text-white">
                     {residents[0]?.classYear ? `${pgy} (Class of ${residents[0].classYear})` : pgy}
                   </h3>
+                }
+                headerRight={
                   <div className="flex gap-4 sm:gap-6 text-right">
                     <div>
                       <div className="text-lg font-black text-slate-800 dark:text-white">{groupAvg.toFixed(1)}%</div>
@@ -1601,9 +1628,10 @@ export default function AdminPerformance({ user, profile, onNavigateTab }: Admin
                       <div className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">Total Pts</div>
                     </div>
                   </div>
-                </div>
+                }
+              >
                 <div className="p-2.5 sm:p-4"><ResidentTable residents={residents} /></div>
-              </div>
+              </CollapsibleAdminBox>
             );
           })}
         </div>

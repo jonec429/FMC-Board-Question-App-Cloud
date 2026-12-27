@@ -32,6 +32,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import QuizReview from './QuizReview';
+import CollapsibleAdminBox from './CollapsibleAdminBox';
 
 interface QotdAnalyticsProps {
   adminData?: AdminData;
@@ -455,10 +456,12 @@ export default function QotdAnalytics({ adminData, user, profile }: QotdAnalytic
       {activeTab === 'cohorts' && (
         <div className="space-y-6">
           {/* PGY Cohort Matrix */}
-          <div>
-            <h2 className="text-sm font-black text-slate-400 uppercase tracking-widest mb-3">
-              PGY Cohort Comparison (Explicit n Sample Sizes)
-            </h2>
+          <CollapsibleAdminBox
+            storageKey="qotd_pgy_cohorts"
+            title={<h3 className="text-sm font-black text-slate-800 dark:text-white uppercase tracking-wider">PGY Cohort Comparison</h3>}
+            subtitle="Explicit n sample sizes across residency cohorts"
+            bodyClassName="p-4 sm:p-5"
+          >
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {data.pgyCohorts.map((cohort) => (
                 <div
@@ -514,23 +517,21 @@ export default function QotdAnalytics({ adminData, user, profile }: QotdAnalytic
                 </div>
               ))}
             </div>
-          </div>
+          </CollapsibleAdminBox>
 
           {/* Specialty Category Breakdown & Trappiest Questions */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
             {/* Category Breakdown */}
-            <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-sm space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider">
-                    Specialty Category Breakdown
-                  </h3>
-                  <p className="text-xs text-slate-400 dark:text-slate-500">
-                    Accuracy rates and total sample sizes (n) per clinical topic
-                  </p>
-                </div>
-              </div>
-
+            <CollapsibleAdminBox
+              storageKey="qotd_categories"
+              title={
+                <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider">
+                  Specialty Category Breakdown
+                </h3>
+              }
+              subtitle="Accuracy rates and total sample sizes (n) per clinical topic"
+              bodyClassName="p-6"
+            >
               <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
                 {data.categories.map((cat) => (
                   <div key={cat.category} className="space-y-1">
@@ -569,18 +570,19 @@ export default function QotdAnalytics({ adminData, user, profile }: QotdAnalytic
                   </div>
                 ))}
               </div>
-            </div>
+            </CollapsibleAdminBox>
 
             {/* Trappiest Missed Questions */}
-            <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-sm space-y-4">
-              <div>
+            <CollapsibleAdminBox
+              storageKey="qotd_trap_questions"
+              title={
                 <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
                   <span>🎯</span> High-Yield &ldquo;Trap&rdquo; Questions
                 </h3>
-                <p className="text-xs text-slate-400 dark:text-slate-500">
-                  Questions with lowest program-wide accuracy (&lt; 50%) or prominent distractor misdirection
-                </p>
-              </div>
+              }
+              subtitle="Questions with lowest program-wide accuracy (< 50%) or prominent distractor misdirection"
+              bodyClassName="p-6 space-y-4"
+            >
 
               {(() => {
                 const toughQuestions = [...data.dailySchedule]
@@ -670,7 +672,7 @@ export default function QotdAnalytics({ adminData, user, profile }: QotdAnalytic
                   </div>
                 );
               })()}
-            </div>
+            </CollapsibleAdminBox>
           </div>
         </div>
       )}
@@ -1009,7 +1011,11 @@ export default function QotdAnalytics({ adminData, user, profile }: QotdAnalytic
           </div>
 
           {/* Roster Table */}
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden">
+          <CollapsibleAdminBox
+            storageKey="qotd_roster"
+            title="Resident QOTD Participation & Streaks"
+            subtitle={`${filteredRoster.length} resident${filteredRoster.length === 1 ? '' : 's'} shown`}
+          >
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
@@ -1090,7 +1096,7 @@ export default function QotdAnalytics({ adminData, user, profile }: QotdAnalytic
                 </tbody>
               </table>
             </div>
-          </div>
+          </CollapsibleAdminBox>
         </div>
       )}
 

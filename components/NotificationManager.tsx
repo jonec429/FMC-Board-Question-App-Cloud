@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { Megaphone, CheckCircle, AlertCircle, Loader2, Shield, FileText, Smartphone } from './AppIcons';
 import { DataTable } from './DataTable';
 import { ColumnDef } from '@tanstack/react-table';
+import CollapsibleAdminBox from './CollapsibleAdminBox';
 
 interface NotificationManagerProps {
   user?: any;
@@ -457,17 +458,20 @@ export default function NotificationManager({ user, profile }: NotificationManag
       </div>
 
       {activeTab === 'manager' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm p-6 space-y-6">
-            <div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+          <CollapsibleAdminBox
+            storageKey="notif_device_setup"
+            className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden"
+            headerClassName="p-5 sm:p-6 bg-slate-50/50 dark:bg-slate-950/60"
+            bodyClassName="p-6 space-y-6"
+            title={
               <h2 className="text-lg font-black text-slate-900 dark:text-slate-100 tracking-tight flex items-center gap-2">
                 <span className="p-2 bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 rounded-xl">📱</span>
                 Device Setup &amp; Tester
               </h2>
-              <p className="text-slate-500 dark:text-slate-400 text-xs font-medium mt-1">
-                Verify your current browser registration and trigger a direct test notification to this specific screen.
-              </p>
-            </div>
+            }
+            subtitle="Verify your current browser registration and trigger a direct test notification to this specific screen."
+          >
             <div className="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-4 space-y-3.5 border border-slate-100 dark:border-slate-700/60 text-sm">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-slate-600 dark:text-slate-300">Browser Permissions:</span>
@@ -505,18 +509,21 @@ export default function NotificationManager({ user, profile }: NotificationManag
                 <div className="font-bold leading-normal">{testResult.message}</div>
               </div>
             )}
-          </div>
+          </CollapsibleAdminBox>
 
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm p-6 space-y-6">
-            <div>
+          <CollapsibleAdminBox
+            storageKey="notif_manual_broadcast"
+            className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden"
+            headerClassName="p-5 sm:p-6 bg-slate-50/50 dark:bg-slate-950/60"
+            bodyClassName="p-6 space-y-6"
+            title={
               <h2 className="text-lg font-black text-slate-900 dark:text-slate-100 tracking-tight flex items-center gap-2">
                 <span className="p-2 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 rounded-xl">📢</span>
                 Manual Broadcast Dispatch
               </h2>
-              <p className="text-slate-500 dark:text-slate-400 text-xs font-medium mt-1">
-                Send a text-based push notification instantly to all registered devices in the program.
-              </p>
-            </div>
+            }
+            subtitle="Send a text-based push notification instantly to all registered devices in the program."
+          >
             <form onSubmit={handleBroadcast} className="space-y-4">
               <div className="space-y-1.5">
                 <label className="text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest">Notification Title</label>
@@ -536,16 +543,16 @@ export default function NotificationManager({ user, profile }: NotificationManag
                 <div className="font-bold leading-normal">{broadcastResult.message}</div>
               </div>
             )}
-          </div>
+          </CollapsibleAdminBox>
         </div>
       )}
 
       {activeTab === 'registrations' && (
-        <div className="bg-white dark:bg-slate-900 rounded-[32px] border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden">
-          <div className="p-6 border-b border-slate-100 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/40">
-            <h3 className="font-black text-slate-800 dark:text-slate-100">Resident Device Registration Status</h3>
-            <p className="text-xs font-bold text-slate-500 dark:text-slate-400 mt-0.5">Cross-referenced against the current authorized roster</p>
-          </div>
+        <CollapsibleAdminBox
+          storageKey="notif_registrations"
+          title={<h3 className="font-black text-slate-800 dark:text-slate-100">Resident Device Registration Status</h3>}
+          subtitle="Cross-referenced against the current authorized roster"
+        >
           {auditLoading ? (
             <div className="p-10 flex items-center justify-center"><Loader2 className="w-6 h-6 animate-spin text-blue-500" /></div>
           ) : (
@@ -555,15 +562,15 @@ export default function NotificationManager({ user, profile }: NotificationManag
               globalSearchPlaceholder="Search registrations..."
             />
           )}
-        </div>
+        </CollapsibleAdminBox>
       )}
 
       {activeTab === 'audit' && (
-        <div className="bg-white dark:bg-slate-900 rounded-[32px] border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden">
-          <div className="p-6 border-b border-slate-100 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/40">
-            <h3 className="font-black text-slate-800 dark:text-slate-100">Push Notification Delivery Logs</h3>
-            <p className="text-xs font-bold text-slate-500 dark:text-slate-400 mt-0.5">Logs of all push notification dispatches (last 30 days)</p>
-          </div>
+        <CollapsibleAdminBox
+          storageKey="notif_audit_logs"
+          title={<h3 className="font-black text-slate-800 dark:text-slate-100">Push Notification Delivery Logs</h3>}
+          subtitle="Logs of all push notification dispatches (last 30 days)"
+        >
           {auditLoading ? (
             <div className="p-10 flex items-center justify-center"><Loader2 className="w-6 h-6 animate-spin text-blue-500" /></div>
           ) : (
@@ -573,7 +580,7 @@ export default function NotificationManager({ user, profile }: NotificationManag
               globalSearchPlaceholder="Search logs..."
             />
           )}
-        </div>
+        </CollapsibleAdminBox>
       )}
     </div>
   );

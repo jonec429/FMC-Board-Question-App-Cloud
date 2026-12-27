@@ -12,6 +12,7 @@ import { DataTable } from './DataTable';
 import { ColumnDef } from '@tanstack/react-table';
 
 import { useAdminData } from '@/hooks/useAdminData';
+import CollapsibleAdminBox from './CollapsibleAdminBox';
 
 export default function RosterManager() {
   const { data: adminData, loading, error, refetch } = useAdminData();
@@ -360,11 +361,17 @@ export default function RosterManager() {
         </div>
       </div>
 
-      <DataTable 
-        columns={columns} 
-        data={filtered} 
-        globalSearchPlaceholder="Search residents or faculty..."
-      />
+      <CollapsibleAdminBox
+        storageKey="roster_directory"
+        title={`Program Roster (${filtered.length})`}
+        subtitle="Authorized residents and faculty members"
+      >
+        <DataTable 
+          columns={columns} 
+          data={filtered} 
+          globalSearchPlaceholder="Search residents or faculty..."
+        />
+      </CollapsibleAdminBox>
 
       {/* Add Person Modal */}
       {showAddModal && (

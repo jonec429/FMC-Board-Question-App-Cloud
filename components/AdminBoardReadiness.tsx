@@ -20,6 +20,7 @@ import {
 } from '@/lib/iteScoring';
 import { formatLastNameFirst } from '@/lib/utils';
 import { getCurrentAcademicYear, residentMatchesCohort, normalizePgy } from '@/lib/academicYear';
+import CollapsibleAdminBox from './CollapsibleAdminBox';
 import {
   AlertTriangle,
   AlertCircle,
@@ -465,38 +466,41 @@ export default function AdminBoardReadiness({
   return (
     <div className="space-y-5 sm:space-y-6 animate-fade-in">
       {/* 1. Compact Experimental Beta Disclaimer Banner */}
-      <div className="bg-amber-50/90 dark:bg-amber-950/40 border-2 border-amber-300 dark:border-amber-700/80 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm">
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-            <div>
-              <div className="flex flex-wrap items-center gap-2 mb-1">
-                <h3 className="text-sm font-black uppercase tracking-wider text-amber-900 dark:text-amber-200">
-                  Board Readiness Overview (Experimental Beta)
-                </h3>
-                <span className="shrink-0 whitespace-nowrap inline-flex items-center bg-amber-200/90 dark:bg-amber-800/80 text-amber-900 dark:text-amber-100 text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-widest">
-                  ABFM 380 Equated · Guidance Only
-                </span>
-              </div>
-              <p className="text-xs text-amber-800 dark:text-amber-200/90 leading-relaxed">
-                Min Passing Standard: <strong>{ABFM_PASSING_SCALED_SCORE} Scaled (~60% Floor)</strong> · ITE SEM:{' '}
-                <strong>±{ITE_SCALED_SEM} pts</strong> · Unlocks at{' '}
-                <strong>≥{MIN_BLOCKS_FOR_READINESS} Blocks</strong> or <strong>≥{MIN_QUESTIONS_FOR_READINESS} Qs</strong>.
-                Practice percentages typically run higher than proctored exam scores; click any resident to review or enter official ITE scores.
-              </p>
-            </div>
+      <CollapsibleAdminBox
+        storageKey="readiness_disclaimer"
+        className="bg-amber-50/90 dark:bg-amber-950/40 border-2 border-amber-300 dark:border-amber-700/80 rounded-2xl sm:rounded-3xl shadow-sm overflow-hidden"
+        headerClassName="p-4 sm:p-5 bg-amber-50/90 dark:bg-amber-950/40"
+        chevronClassName="text-amber-700 dark:text-amber-400"
+        bodyClassName="px-4 sm:px-5 pb-4 sm:pb-5 pt-3"
+        title={
+          <div className="flex flex-wrap items-center gap-2">
+            <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+            <h3 className="text-sm font-black uppercase tracking-wider text-amber-900 dark:text-amber-200">
+              Board Readiness Overview (Experimental Beta)
+            </h3>
+            <span className="shrink-0 whitespace-nowrap inline-flex items-center bg-amber-200/90 dark:bg-amber-800/80 text-amber-900 dark:text-amber-100 text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-widest">
+              ABFM 380 Equated · Guidance Only
+            </span>
           </div>
-
+        }
+        headerRight={
           <a
             href={OFFICIAL_ABFM_PREDICTOR_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="shrink-0 inline-flex items-center gap-1.5 bg-amber-900 hover:bg-amber-800 text-white dark:bg-amber-500 dark:hover:bg-amber-400 dark:text-slate-950 text-xs font-black px-3.5 py-2 rounded-xl transition-colors shadow-sm self-start"
+            className="shrink-0 inline-flex items-center gap-1.5 bg-amber-900 hover:bg-amber-800 text-white dark:bg-amber-500 dark:hover:bg-amber-400 dark:text-slate-950 text-xs font-black px-3.5 py-2 rounded-xl transition-colors shadow-sm"
           >
             <span>Official ABFM Calculator</span>
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
-        </div>
+        }
+      >
+        <p className="text-xs text-amber-800 dark:text-amber-200/90 leading-relaxed">
+          Min Passing Standard: <strong>{ABFM_PASSING_SCALED_SCORE} Scaled (~60% Floor)</strong> · ITE SEM:{' '}
+          <strong>±{ITE_SCALED_SEM} pts</strong> · Unlocks at{' '}
+          <strong>≥{MIN_BLOCKS_FOR_READINESS} Blocks</strong> or <strong>≥{MIN_QUESTIONS_FOR_READINESS} Qs</strong>.
+          Practice percentages typically run higher than proctored exam scores; click any resident to review or enter official ITE scores.
+        </p>
 
         <div className="mt-3 pt-2.5 border-t border-amber-200/80 dark:border-amber-800/60 flex flex-wrap items-center justify-between gap-2">
           <button
@@ -525,10 +529,16 @@ export default function AdminBoardReadiness({
             </p>
           </div>
         )}
-      </div>
+      </CollapsibleAdminBox>
 
       {/* 2. 4 Interactive Readiness Zone Summary Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <CollapsibleAdminBox
+        storageKey="readiness_zones"
+        title="Readiness Zone Summary"
+        subtitle="Click a zone card to filter the roster below"
+        bodyClassName="p-3 sm:p-4"
+      >
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <button
           type="button"
           onClick={() => toggleZone('on_track')}
@@ -611,12 +621,19 @@ export default function AdminBoardReadiness({
           <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400 mt-1">
             Needs ≥{MIN_BLOCKS_FOR_READINESS} blocks or ≥{MIN_QUESTIONS_FOR_READINESS} Qs
           </div>
-        </button>
-      </div>
+          </button>
+        </div>
+      </CollapsibleAdminBox>
 
       {/* 3. Class-by-Class Readiness & ABFM Peer Comparison */}
       {classBreakdown.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <CollapsibleAdminBox
+          storageKey="readiness_class_breakdown"
+          title="Class-by-Class Readiness & ABFM Peer Comparison"
+          subtitle="Implied ABFM scaled bands vs. national PGY peer means"
+          bodyClassName="p-3 sm:p-4"
+        >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {classBreakdown.map((cls) => {
             const peerMean = NATIONAL_PGY_MEANS[cls.pgyLevel].mean;
             const bandColorClass =
@@ -744,46 +761,45 @@ export default function AdminBoardReadiness({
               </div>
             );
           })}
-        </div>
+          </div>
+        </CollapsibleAdminBox>
       )}
 
       {/* 4. Program Readiness Roster Table */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-[32px] border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden transition-colors">
-        <div className="p-4 sm:p-6 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/60 space-y-3 sm:space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h3 className="font-black text-slate-800 dark:text-white">Program Readiness Roster</h3>
-              <p className="text-xs font-bold text-slate-400 dark:text-slate-500 mt-0.5">
-                Click any resident to view their ABFM Bayesian trajectory or enter official ITE scores
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {zoneFilter !== 'all' && (
-                <button
-                  type="button"
-                  onClick={() => setZoneFilter('all')}
-                  className="px-3 py-1.5 rounded-xl text-xs font-black bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition-colors"
-                >
-                  Showing:{' '}
-                  {zoneFilter === 'on_track'
-                    ? 'On Track'
-                    : zoneFilter === 'borderline'
-                    ? 'Borderline'
-                    : zoneFilter === 'at_risk'
-                    ? 'At Risk'
-                    : 'Baseline'}{' '}
-                  ×
-                </button>
-              )}
+      <CollapsibleAdminBox
+        storageKey="readiness_roster"
+        title={<h3 className="font-black text-slate-800 dark:text-white">Program Readiness Roster</h3>}
+        subtitle="Click any resident to view their ABFM Bayesian trajectory or enter official ITE scores"
+        headerRight={
+          <div className="flex flex-wrap items-center gap-2">
+            {zoneFilter !== 'all' && (
               <button
                 type="button"
-                onClick={handleExportCsv}
-                className="px-3.5 py-2 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold rounded-xl transition-all flex items-center gap-1.5 text-xs sm:text-sm shadow-sm"
+                onClick={() => setZoneFilter('all')}
+                className="px-3 py-1.5 rounded-xl text-xs font-black bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition-colors"
               >
-                <Download className="w-4 h-4 text-slate-500 dark:text-slate-400" /> Export CSV
+                Showing:{' '}
+                {zoneFilter === 'on_track'
+                  ? 'On Track'
+                  : zoneFilter === 'borderline'
+                  ? 'Borderline'
+                  : zoneFilter === 'at_risk'
+                  ? 'At Risk'
+                  : 'Baseline'}{' '}
+                ×
               </button>
-            </div>
+            )}
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              className="px-3.5 py-2 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold rounded-xl transition-all flex items-center gap-1.5 text-xs sm:text-sm shadow-sm"
+            >
+              <Download className="w-4 h-4 text-slate-500 dark:text-slate-400" /> Export CSV
+            </button>
           </div>
+        }
+      >
+        <div className="p-4 sm:p-6 border-b border-slate-100 dark:border-slate-800 bg-slate-50/30 dark:bg-slate-950/30 space-y-3 sm:space-y-4">
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             <div className="relative flex-1 max-w-sm">
@@ -1060,7 +1076,7 @@ export default function AdminBoardReadiness({
             </tbody>
           </table>
         </div>
-      </div>
+      </CollapsibleAdminBox>
     </div>
   );
 }

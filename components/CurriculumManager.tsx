@@ -6,6 +6,7 @@ import { partitionYears, RECENT_ITE_YEAR_WINDOW } from '@/lib/questionFilters';
 import { getCurrentAcademicYear, formatAcademicYear, getAvailableAcademicYears, getBlockAcademicYear } from '@/lib/academicYear';
 import BlockEditor from './BlockEditor'; // We will extract this or keep it here
 import { useAdminData } from '@/hooks/useAdminData';
+import CollapsibleAdminBox from './CollapsibleAdminBox';
 
 export default function CurriculumManager() {
   const { data: adminData, loading, error, refetch } = useAdminData({ includeQuestions: true });
@@ -394,7 +395,11 @@ export default function CurriculumManager() {
       </div>
 
       {/* List */}
-      <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden">
+      <CollapsibleAdminBox
+        storageKey="curriculum_blocks_list"
+        title={`Curriculum Blocks (${sortedBlocks.length})`}
+        subtitle="Manage block schedule dates, question sets, and archives"
+      >
         <div className="grid grid-cols-12 gap-4 p-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/60 text-xs font-black text-slate-400 uppercase tracking-widest">
           <div className="col-span-4 pl-4">Block Title</div>
           <div className="col-span-3 text-center">Schedule Dates</div>
@@ -553,7 +558,7 @@ export default function CurriculumManager() {
             );
           })}
         </div>
-      </div>
+      </CollapsibleAdminBox>
     </div>
   );
 }

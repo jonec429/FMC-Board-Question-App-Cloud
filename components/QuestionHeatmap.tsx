@@ -27,6 +27,7 @@ import {
   Download,
   Sparkles,
 } from './AppIcons';
+import CollapsibleAdminBox from './CollapsibleAdminBox';
 
 interface QuestionHeatmapProps {
   adminData?: AdminData;
@@ -400,26 +401,27 @@ export default function QuestionHeatmap({ adminData }: QuestionHeatmapProps) {
 
       {/* Category Chart with Interactive Filtering */}
       {analytics && analytics.categories.length > 0 && (
-        <div className="bg-white dark:bg-slate-900 rounded-[32px] border border-slate-100 dark:border-slate-800 shadow-sm p-6 sm:p-8">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
-            <div>
-              <h3 className="font-black text-slate-800 dark:text-white text-lg">Most Missed Categories</h3>
-              <p className="text-sm font-bold text-slate-400">
-                Ranked by failure rate across active residents (minimum 5 cohort attempts). Click any category bar to filter the questions list below.
-              </p>
-            </div>
-
-            {selectedCategory !== 'all' && (
+        <CollapsibleAdminBox
+          storageKey="heatmap_categories"
+          title={<h3 className="font-black text-slate-800 dark:text-white text-lg">Most Missed Categories</h3>}
+          subtitle={
+            <p className="text-sm font-bold text-slate-400">
+              Ranked by failure rate across active residents (minimum 5 cohort attempts). Click any category bar to filter the questions list below.
+            </p>
+          }
+          headerRight={
+            selectedCategory !== 'all' ? (
               <button
                 onClick={() => setSelectedCategory('all')}
-                className="self-start sm:self-auto px-3 py-1.5 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs font-bold rounded-xl flex items-center gap-1.5 hover:bg-blue-100 transition-colors"
+                className="px-3 py-1.5 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs font-bold rounded-xl flex items-center gap-1.5 hover:bg-blue-100 transition-colors"
               >
                 <span>Filtered by: <strong>{selectedCategory}</strong></span>
                 <X className="w-3.5 h-3.5" />
               </button>
-            )}
-          </div>
-
+            ) : undefined
+          }
+          bodyClassName="p-6 sm:p-8"
+        >
           <div className="h-[320px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
@@ -487,21 +489,20 @@ export default function QuestionHeatmap({ adminData }: QuestionHeatmapProps) {
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </div>
+        </CollapsibleAdminBox>
       )}
 
       {/* Questions Search and Filter Toolbar */}
       {hasQuestions && (
-        <div className="bg-white dark:bg-slate-900 rounded-[32px] border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden">
-          <div className="p-6 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-            <div>
-              <h3 className="font-black text-slate-800 dark:text-white text-lg">Highest Failure Rate Questions</h3>
-              <p className="text-xs font-bold text-slate-400 dark:text-slate-500 mt-0.5">
-                Showing {filteredQuestions.length} of {analytics.questions.length} questions meeting the &ge;3 attempts threshold.
-              </p>
-            </div>
-
-            {/* In-Memory Search & Category Dropdown */}
+        <CollapsibleAdminBox
+          storageKey="heatmap_questions"
+          title={<h3 className="font-black text-slate-800 dark:text-white text-lg">Highest Failure Rate Questions</h3>}
+          subtitle={
+            <p className="text-xs font-bold text-slate-400 dark:text-slate-500 mt-0.5">
+              Showing {filteredQuestions.length} of {analytics.questions.length} questions meeting the &ge;3 attempts threshold.
+            </p>
+          }
+          headerRight={
             <div className="flex flex-col sm:flex-row items-center gap-3">
               {/* Category Dropdown */}
               <select
@@ -537,7 +538,8 @@ export default function QuestionHeatmap({ adminData }: QuestionHeatmapProps) {
                 )}
               </div>
             </div>
-          </div>
+          }
+        >
 
           {/* Questions List */}
           {filteredQuestions.length === 0 ? (
@@ -709,7 +711,7 @@ export default function QuestionHeatmap({ adminData }: QuestionHeatmapProps) {
               })}
             </div>
           )}
-        </div>
+        </CollapsibleAdminBox>
       )}
     </div>
   );

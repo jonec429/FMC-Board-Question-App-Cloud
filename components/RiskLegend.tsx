@@ -1,9 +1,15 @@
 import React from 'react';
+import CollapsibleAdminBox from './CollapsibleAdminBox';
 
 export default function RiskLegend() {
   return (
-    <div className="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm mb-6 transition-colors">
-      <h3 className="font-black text-slate-800 dark:text-white text-lg mb-4">Risk Definitions & Criteria</h3>
+    <CollapsibleAdminBox
+      storageKey="risk_legend"
+      title={<h3 className="font-black text-slate-800 dark:text-white text-base sm:text-lg">Risk Definitions &amp; Criteria</h3>}
+      className="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-sm mb-6 overflow-hidden transition-colors"
+      headerClassName="p-4 sm:p-6 bg-slate-50 dark:bg-slate-900"
+      bodyClassName="p-4 sm:p-6 pt-4"
+    >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         
         {/* Academic Risk */}
@@ -57,6 +63,6 @@ export default function RiskLegend() {
           </p>
         </div>
       </div>
-    </div>
+    </CollapsibleAdminBox>
   );
 }

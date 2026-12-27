@@ -32,6 +32,7 @@ import {
   Sparkles,
   BookOpen,
 } from './AppIcons';
+import CollapsibleAdminBox from './CollapsibleAdminBox';
 
 interface AdminReportingProps {
   adminData: AdminData;
@@ -290,23 +291,23 @@ export default function AdminReporting({
   return (
     <div className="space-y-6">
       {/* Control Panel (Hidden on Physical Print) */}
-      <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-6 print:hidden print-hidden">
-        {/* Header Title */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-5 border-b border-slate-100 dark:border-slate-800">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="p-2 bg-blue-100 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 rounded-xl">
-                <FileText className="w-5 h-5" />
-              </span>
-              <h2 className="text-xl font-black text-slate-900 dark:text-white">
-                CCC & Academic Review Reporting Suite
-              </h2>
-            </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Select any training class, individual residents, or advisees over a rolling date range with clear, non-abbreviated performance metrics.
-            </p>
+      <CollapsibleAdminBox
+        storageKey="reporting_controls"
+        className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden print:hidden print-hidden"
+        headerClassName="p-5 sm:p-6 bg-slate-50/50 dark:bg-slate-950/60"
+        bodyClassName="p-6 space-y-6"
+        title={
+          <div className="flex items-center gap-2">
+            <span className="p-2 bg-blue-100 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 rounded-xl shrink-0">
+              <FileText className="w-5 h-5" />
+            </span>
+            <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
+              CCC &amp; Academic Review Reporting Suite
+            </h2>
           </div>
-
+        }
+        subtitle="Select any training class, individual residents, or advisees over a rolling date range with clear, non-abbreviated performance metrics."
+        headerRight={
           <div className="flex items-center gap-2.5 w-full sm:w-auto">
             <button
               onClick={handleExportCsv}
@@ -327,7 +328,8 @@ export default function AdminReporting({
               Print / Save as PDF
             </button>
           </div>
-        </div>
+        }
+      >
 
         {/* Filter Toolbar: Class, Date Range, Advisor, Layout */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
@@ -563,7 +565,7 @@ export default function AdminReporting({
             </span>
           </div>
         </div>
-      </div>
+      </CollapsibleAdminBox>
 
       {/* ========================================================================= */}
       {/* PRINTABLE / LIVE PREVIEW REPORT DOCUMENT */}

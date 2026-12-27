@@ -8,6 +8,7 @@ import {
 import { supabase } from '@/lib/supabase';
 import { User, Profile, AdminData, ChallengeStandingsResponse, ChallengeResidentStanding } from '@/lib/types';
 import { getCurrentAcademicYear, getAvailableAcademicYears, formatAcademicYear } from '@/lib/academicYear';
+import CollapsibleAdminBox from './CollapsibleAdminBox';
 
 interface ChallengeTrackerProps {
   adminData?: AdminData;
@@ -141,7 +142,13 @@ export default function ChallengeTracker({ adminData, user, profile }: Challenge
 
       {/* TOP 3 PER CATEGORY CARDS */}
       {data && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <CollapsibleAdminBox
+          storageKey="challenge_leaderboards"
+          title="Prize Category Leaderboards"
+          subtitle="Top 3 contenders per $50 prize category"
+          bodyClassName="p-4 sm:p-5"
+        >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {/* CATEGORY 1: MOST APs */}
           <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
             <div>
@@ -431,22 +438,22 @@ export default function ChallengeTracker({ adminData, user, profile }: Challenge
                 </div>
               </div>
             </div>
+            </div>
           </div>
-        </div>
+          </div>
+        </CollapsibleAdminBox>
       )}
 
       {/* SPOT CHECK & VERIFICATION DIRECTORY */}
-      <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h3 className="font-black text-base text-slate-900 dark:text-white">
-              Resident Verification Directory
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Spot check any resident to audit their block completion checklist and performance proofs.
-            </p>
-          </div>
-
+      <CollapsibleAdminBox
+        storageKey="challenge_directory"
+        title={
+          <h3 className="font-black text-base text-slate-900 dark:text-white">
+            Resident Verification Directory
+          </h3>
+        }
+        subtitle="Spot check any resident to audit their block completion checklist and performance proofs."
+        headerRight={
           <div className="flex items-center gap-2 flex-wrap">
             <div className="relative">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
@@ -455,22 +462,23 @@ export default function ChallengeTracker({ adminData, user, profile }: Challenge
                 placeholder="Search resident..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9 pr-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-500/20"
+                className="pl-9 pr-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-500/20"
               />
             </div>
 
             <select
               value={filterEligibility}
               onChange={(e) => setFilterEligibility(e.target.value as any)}
-              className="px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200"
+              className="px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200"
             >
               <option value="all">All Contenders</option>
               <option value="eligible">Eligible Only</option>
               <option value="ineligible">Needs Blocks</option>
             </select>
           </div>
-        </div>
-
+        }
+        bodyClassName="p-4 sm:p-5"
+      >
         {/* Resident Roster Table */}
         <div className="overflow-x-auto rounded-2xl border border-slate-100 dark:border-slate-800">
           <table className="w-full text-left border-collapse text-xs">
@@ -550,7 +558,7 @@ export default function ChallengeTracker({ adminData, user, profile }: Challenge
             </tbody>
           </table>
         </div>
-      </div>
+      </CollapsibleAdminBox>
 
       {/* SPOT CHECK / VERIFICATION MODAL */}
       {spotCheckResident && (

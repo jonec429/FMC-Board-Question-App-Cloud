@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { getTodayDateString } from '@/lib/qotd';
 import { partitionYears } from '@/lib/questionFilters';
 import { Database, PlusCircle, Sparkles, Loader2, CheckCircle, ChevronRight } from './AppIcons';
+import CollapsibleAdminBox from './CollapsibleAdminBox';
 
 interface AnnualRolloverProps {
   user?: import('@/lib/types').User;
@@ -76,35 +77,50 @@ export default function AnnualRollover({ onNavigate }: AnnualRolloverProps) {
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       {/* Hero */}
-      <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm flex items-start gap-5">
-        <div className="w-14 h-14 bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 rounded-2xl flex items-center justify-center shrink-0">
-          <Sparkles className="w-7 h-7" />
-        </div>
-        <div>
-          <h2 className="text-2xl font-black text-slate-800 dark:text-slate-100 tracking-tight">Annual Rollover</h2>
-          <p className="text-slate-500 dark:text-slate-400 font-medium mt-1 max-w-2xl">
-            Bring each year&apos;s new ITE questions into the app. Custom, mixed, and weak-area quizzes pick up new
-            questions automatically &mdash; these steps cover the two places that need a nudge: the Daily Question,
-            and (optionally) your curriculum blocks.
-          </p>
-        </div>
-      </div>
+      <CollapsibleAdminBox
+        storageKey="rollover_overview"
+        title={
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 rounded-xl flex items-center justify-center shrink-0">
+              <Sparkles className="w-5 h-5" />
+            </div>
+            <h2 className="text-xl sm:text-2xl font-black text-slate-800 dark:text-slate-100 tracking-tight">Annual Rollover</h2>
+          </div>
+        }
+        bodyClassName="p-6"
+      >
+        <p className="text-slate-500 dark:text-slate-400 font-medium max-w-2xl">
+          Bring each year&apos;s new ITE questions into the app. Custom, mixed, and weak-area quizzes pick up new
+          questions automatically &mdash; these steps cover the two places that need a nudge: the Daily Question,
+          and (optionally) your curriculum blocks.
+        </p>
+      </CollapsibleAdminBox>
 
       {/* Status */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <StatusCard label="Newest ITE year(s)" value={loading ? '…' : (newestYears.join(', ') || '—')} />
-        <StatusCard label="Questions on file" value={loading ? '…' : String(totalQuestions)} />
-        <StatusCard
-          label="Daily Question runway"
-          value={loading ? '…' : `${runwayDays} weekday${runwayDays === 1 ? '' : 's'}`}
-          sub={lastDay ? `through ${lastDay}` : undefined}
-        />
-      </div>
+      <CollapsibleAdminBox
+        storageKey="rollover_status"
+        title="Current Pool Status"
+        bodyClassName="p-4 sm:p-5"
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <StatusCard label="Newest ITE year(s)" value={loading ? '…' : (newestYears.join(', ') || '—')} />
+          <StatusCard label="Questions on file" value={loading ? '…' : String(totalQuestions)} />
+          <StatusCard
+            label="Daily Question runway"
+            value={loading ? '…' : `${runwayDays} weekday${runwayDays === 1 ? '' : 's'}`}
+            sub={lastDay ? `through ${lastDay}` : undefined}
+          />
+        </div>
+      </CollapsibleAdminBox>
 
       {/* Year breakdown */}
       {!loading && yearCounts.length > 0 && (
-        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm p-6">
-          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">Questions by ITE year</p>
+        <CollapsibleAdminBox
+          storageKey="rollover_years"
+          title="Questions by ITE Year"
+          subtitle="Blue = within the recent 3 freshness window residents see by default"
+          bodyClassName="p-6"
+        >
           <div className="flex flex-wrap gap-2">
             {yearCounts.map((y) => (
               <span
@@ -117,10 +133,7 @@ export default function AnnualRollover({ onNavigate }: AnnualRolloverProps) {
               </span>
             ))}
           </div>
-          <p className="text-xs text-slate-400 dark:text-slate-500 mt-3 font-medium">
-            Blue = within the &ldquo;recent 3&rdquo; freshness window residents see by default.
-          </p>
-        </div>
+        </CollapsibleAdminBox>
       )}
 
       {/* Step 1 */}
@@ -186,7 +199,7 @@ export default function AnnualRollover({ onNavigate }: AnnualRolloverProps) {
 
 function StatusCard({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm p-6">
+    <div className="bg-slate-50/70 dark:bg-slate-800/40 rounded-2xl border border-slate-100 dark:border-slate-800 p-5">
       <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{label}</div>
       <div className="text-2xl font-black text-slate-800 dark:text-slate-100 mt-1">{value}</div>
       {sub && <div className="text-xs font-bold text-slate-400 dark:text-slate-500 mt-0.5">{sub}</div>}
@@ -196,13 +209,18 @@ function StatusCard({ label, value, sub }: { label: string; value: string; sub?:
 
 function StepCard({ n, title, body, children }: { n: number; title: string; body: string; children: React.ReactNode }) {
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm p-6 flex flex-col sm:flex-row gap-5">
-      <div className="w-10 h-10 bg-slate-900 dark:bg-slate-800 text-white rounded-2xl flex items-center justify-center font-black shrink-0 border border-transparent dark:border-slate-700">{n}</div>
-      <div className="flex-1 min-w-0">
-        <h3 className="text-lg font-black text-slate-800 dark:text-slate-100">{title}</h3>
-        <p className="text-sm text-slate-500 dark:text-slate-400 font-medium mt-1 mb-4 max-w-2xl">{body}</p>
-        {children}
-      </div>
-    </div>
+    <CollapsibleAdminBox
+      storageKey={`rollover_step_${n}`}
+      title={
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 bg-slate-900 dark:bg-slate-800 text-white rounded-xl flex items-center justify-center font-black text-sm shrink-0 border border-transparent dark:border-slate-700">{n}</div>
+          <h3 className="text-base sm:text-lg font-black text-slate-800 dark:text-slate-100">{title}</h3>
+        </div>
+      }
+      bodyClassName="p-6"
+    >
+      <p className="text-sm text-slate-500 dark:text-slate-400 font-medium mb-4 max-w-2xl">{body}</p>
+      {children}
+    </CollapsibleAdminBox>
   );
 }

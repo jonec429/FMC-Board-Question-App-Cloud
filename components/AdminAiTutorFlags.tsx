@@ -21,6 +21,7 @@ import {
   Save,
 } from './AppIcons';
 import { Globe } from 'lucide-react';
+import CollapsibleAdminBox from './CollapsibleAdminBox';
 
 interface UsageSummary {
   todayRequests: number;
@@ -294,7 +295,12 @@ export default function AdminAiTutorFlags() {
           </p>
         </div>
       ) : (
-        <div className="space-y-4">
+        <CollapsibleAdminBox
+          storageKey="ai_tutor_flags_queue"
+          title={`Flagged AI Responses (${flags.length})`}
+          subtitle="Review resident-flagged AI Board Prep Tutor outputs"
+          bodyClassName="p-4 sm:p-5 space-y-4"
+        >
           {flags.map((flag) => {
             const iteId = formatIteId({
               id: flag.question_id,
@@ -472,7 +478,7 @@ export default function AdminAiTutorFlags() {
               </div>
             );
           })}
-        </div>
+        </CollapsibleAdminBox>
       )}
     </div>
   );

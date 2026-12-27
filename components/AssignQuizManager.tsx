@@ -16,6 +16,7 @@ import {
   AssignedQuizRecord
 } from '@/lib/assignedQuizzes';
 import { deriveLabel, getCurrentAcademicYear } from '@/lib/academicYear';
+import CollapsibleAdminBox from './CollapsibleAdminBox';
 
 interface AssignQuizManagerProps {
   user?: User | null;
@@ -325,13 +326,19 @@ export default function AssignQuizManager({ user, profile }: AssignQuizManagerPr
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start animate-in fade-in duration-300">
           {/* LEFT COLUMN: Resident Selection */}
           <div className="space-y-4 lg:col-span-4">
-            <div className="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col h-[750px]">
-              <div className="flex items-center justify-between mb-4 shrink-0">
+            <CollapsibleAdminBox
+              storageKey="assign_select_residents"
+              className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden"
+              headerClassName="p-4 sm:p-5 bg-slate-50/50 dark:bg-slate-950/60"
+              bodyClassName="p-5 flex flex-col h-[680px]"
+              title={
                 <h2 className="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
                   <Users className="w-5 h-5 text-blue-500" />
                   1. Select Residents
                 </h2>
-                {selectedAdvisees.length > 0 && (
+              }
+              headerRight={
+                selectedAdvisees.length > 0 ? (
                   <button
                     type="button"
                     onClick={() => setSelectedAdvisees([])}
@@ -339,8 +346,9 @@ export default function AssignQuizManager({ user, profile }: AssignQuizManagerPr
                   >
                     Clear ({selectedAdvisees.length})
                   </button>
-                )}
-              </div>
+                ) : undefined
+              }
+            >
 
               <div className="space-y-2 mb-3 shrink-0">
                 <div className="relative">
@@ -446,16 +454,23 @@ export default function AssignQuizManager({ user, profile }: AssignQuizManagerPr
                   })}
                 </div>
               )}
-            </div>
+            </CollapsibleAdminBox>
           </div>
 
           {/* RIGHT COLUMN: Quiz Config with Shared QuestionPicker */}
           <div className="space-y-4 lg:col-span-8 flex flex-col">
-            <div className="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-              <h2 className="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
-                <BookOpen className="w-5 h-5 text-amber-500" />
-                2. Quiz Details &amp; Questions
-              </h2>
+            <CollapsibleAdminBox
+              storageKey="assign_quiz_details"
+              className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden"
+              headerClassName="p-4 sm:p-5 bg-slate-50/50 dark:bg-slate-950/60"
+              bodyClassName="p-5 sm:p-6 space-y-4"
+              title={
+                <h2 className="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                  <BookOpen className="w-5 h-5 text-amber-500" />
+                  2. Quiz Details &amp; Questions
+                </h2>
+              }
+            >
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div className="md:col-span-2">
@@ -494,7 +509,7 @@ export default function AssignQuizManager({ user, profile }: AssignQuizManagerPr
                   maxHeight="max-h-[500px]"
                 />
               </div>
-            </div>
+            </CollapsibleAdminBox>
 
             <button
               onClick={handleAssign}
@@ -570,7 +585,12 @@ export default function AssignQuizManager({ user, profile }: AssignQuizManagerPr
           </div>
 
           {/* Table / List */}
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <CollapsibleAdminBox
+            storageKey="assign_tracking_list"
+            className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm"
+            title="Assigned Quizzes"
+            subtitle={`${filteredTracking.length} assignment${filteredTracking.length === 1 ? '' : 's'} shown`}
+          >
             {loadingTracking ? (
               <div className="py-20 flex flex-col items-center justify-center text-slate-400">
                 <Loader2 className="w-6 h-6 animate-spin mb-2 text-indigo-500" />
@@ -649,7 +669,7 @@ export default function AssignQuizManager({ user, profile }: AssignQuizManagerPr
                 })}
               </div>
             )}
-          </div>
+          </CollapsibleAdminBox>
         </div>
       )}
     </div>
