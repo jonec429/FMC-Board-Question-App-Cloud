@@ -7,7 +7,7 @@ import { ThemeProvider } from '@/context/ThemeContext';
 import ServiceWorkerRegister from '@/components/ServiceWorkerRegister';
 
 /**
- * App-wide providers: React Query + Theme Provider (Light / Dark / Midnight) + PWA SW
+ * App-wide providers: React Query + Theme Provider (Themes & Display Filters) + PWA SW
  */
 export default function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(

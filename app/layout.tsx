@@ -44,19 +44,36 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${poppins.variable} ${poppins.className}`} suppressHydrationWarning>
       <head>
+        <meta name="color-scheme" content="light dark" />
         <script
           dangerouslySetInnerHTML={{
             __html: `
               try {
+                var valid = ['light', 'minimal', 'paper', 'sage', 'dark', 'slate', 'midnight'];
+                var darkSet = { dark: 1, slate: 1, midnight: 1 };
                 var t = localStorage.getItem('fmc_theme');
-                if (!t) {
+                if (!t || valid.indexOf(t) === -1) {
                   t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
                 }
-                document.documentElement.setAttribute('data-theme', t);
-                if (t === 'dark') {
-                  document.documentElement.classList.add('dark');
-                } else if (t === 'midnight') {
-                  document.documentElement.classList.add('dark', 'midnight');
+                var root = document.documentElement;
+                root.setAttribute('data-theme', t);
+                if (darkSet[t]) {
+                  root.classList.add('dark');
+                  if (t !== 'dark') root.classList.add(t);
+                } else {
+                  root.classList.add('light');
+                  if (t !== 'light') root.classList.add(t);
+                }
+                var meta = document.querySelector('meta[name="color-scheme"]');
+                if (meta) meta.content = darkSet[t] ? 'dark' : 'light';
+
+                var rawF = localStorage.getItem('fmc_theme_filters');
+                if (rawF) {
+                  var f = JSON.parse(rawF);
+                  root.setAttribute('data-calm', f && f.calmMode ? 'true' : 'false');
+                  root.setAttribute('data-intensity', f && (f.colorIntensity === 'muted' || f.colorIntensity === 'mono') ? f.colorIntensity : 'standard');
+                  root.setAttribute('data-warmth', f && (f.warmth === 'warm' || f.warmth === 'amber') ? f.warmth : 'neutral');
+                  root.setAttribute('data-contrast', f && f.readingContrast === 'high' ? 'high' : 'normal');
                 }
               } catch (e) {}
             `,
